@@ -1,0 +1,14 @@
+ verse/analysis/analysis_tree.py |  10 +-
+ verse/analysis/dryvr.py         |  17 +-
+ verse/analysis/dryvr_disc.py    |  12 +-
+ verse/analysis/simulator.py     |  19 +-
+ verse/analysis/verifier.py      | 417 +++++++++++++++++++++++++++++++++++++++-
+ verse/automaton/guard.py        |   7 +
+ verse/parser/parser.py          |  10 +-
+ verse/plotter/plotter3D_new.py  |   4 +
+ verse/scenario/__init__.py      |   2 +-
+ verse/scenario/scenario.py      |  52 +++++
+ verse/stars/starset.py          |   2 +-
+ verse/utils/fixed_points.py     |   7 +-
+ verse/utils/star_diams.py       |  59 +++++-
+ 13 files changed, 583 insertions(+), 35 deletions(-)

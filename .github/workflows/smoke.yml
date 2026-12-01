@@ -18,7 +18,7 @@ jobs:
           mkdir -p out
           docker run --rm -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh rdv-2
           docker run --rm -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh apo-avoid
-      - name: check the reach-avoid certified separation against expected_results.md (2.75 km)
-        run: grep -q 'min lower-bound separation 2.7' out/apo-avoid/separation.txt
+      - name: check both rows against expected_results.json
+        run: docker run --rm -v "$PWD/out:/workspace/out" sensor-programs python scripts/collect_results.py out
       - uses: actions/upload-artifact@v4
         with: { name: smoke-outputs, path: out, retention-days: 14 }

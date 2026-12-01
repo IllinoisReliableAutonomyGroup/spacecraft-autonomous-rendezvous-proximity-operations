@@ -67,8 +67,10 @@ resets, and flows; (d) the resulting reachability analysis (blue) against nomina
 
 ## Results table (Table 2 of the paper)
 
-Base rows are the submission's numbers; rows naming a constant change that one constant from the base values
-(ground-noise radius 0.5 km, update period 15 min, initial estimation error bound 2.5) and were run for the revision on an Apple M2.
+Base rows are the submission's numbers, except apo-track-2, whose A/I and F/I are the values this artifact and both AE reviewers
+reproduce (the submission printed 0.75 and 0.79, which no later run reproduced; the camera-ready carries 0.68 and 0.55). Rows naming
+a constant change that one constant from the base values (ground-noise radius 0.5 km, update period 15 min, initial estimation
+error bound 2.5) and were run for the revision on an Apple M2.
 A/I and F/I are the average and final L1-diameter of the reachable set relative to the initial set; the Sim columns are the same
 ratios on envelopes of 25 random simulations.
 
@@ -79,7 +81,7 @@ ratios on envelopes of 25 random simulations.
 | apo-avoid | 24 | 125.01 | 0.66 | 0.58 | 0.53 | 0.11 | verified |
 | apo-avoid, ε_g,max = 0.25 km | 24 | 101.16 | 0.60 | 0.50 | 0.39 | 0.05 | verified |
 | apo-avoid, T_g = 10 min | 24 | 101.44 | 0.59 | 0.62 | 0.43 | 0.00 | verified |
-| apo-track-2 | 36 | 279.29 | 0.75 | 0.79 | 0.35 | 0.15 | inconclusive |
+| apo-track-2 | 36 | 279.29 | 0.68 | 0.55 | 0.35 | 0.15 | inconclusive |
 | apo-track-2, \|e⁰\| ≤ 1 | 36 | 158.88 | 0.47 | 0.55 | 0.23 | 0.14 | verified |
 | apo-track-3 | 54 | 670.37 | 0.87 | 0.82 | 0.43 | 0.14 | inconclusive |
 | apo-track-3, \|e⁰\| ≤ 1 | 54 | 490.41 | 0.75 | 0.82 | 0.32 | 0.14 | verified |
@@ -125,6 +127,8 @@ docker build -t sensor-programs .
 docker run --rm -it -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh rdv-2        # 10 s smoke test
 docker run --rm -it -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh apo-avoid    # ~2 min
 docker run --rm -it -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh apo-dock     # ~20 min on a laptop
+docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all                          # every row of Table 2, ~2.5 h
+docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make collect                      # the rows under out/ against expected_results.json
 ```
 
 Native (macOS or Linux, Python 3.10 or 3.11):
@@ -137,13 +141,17 @@ VENV=./venv bash run_row.sh rdv-2
 ```
 
 `run_row.sh <row>` sets the scenario's constants for that row, runs the verification headlessly (no plot windows), saves the
-reachable-set tree to `out/<row>/tree_0.json`, and evaluates the row's property. Row ids and expected numbers: `expected_results.md`.
-Full table reproduction, sequentially on a laptop, takes about 2.5 hours; the docking rows dominate.
+reachable-set tree to `out/<row>/tree_0.json`, records the constants in effect in `out/<row>/config.txt`, and evaluates the row's
+property into `out/<row>/verdict.json` or `separation.json`; it exits non-zero if the scenario script fails. Row ids and expected
+numbers: `expected_results.md`; `python scripts/collect_results.py out` prints every row under `out/` next to its expected values
+and flags mismatches. Full table reproduction, sequentially on a laptop, takes about 2.5 hours; the docking rows dominate.
 
 ## Layout
 
-`make smoke` runs the two fast rows, `make all` the whole table, `make sensitivity` the Section 5.3 configurations; the
-GitHub Actions workflow builds the Docker image and runs the smoke rows on every push.
+`make smoke` runs the two fast rows, `make all` the whole table, `make sensitivity` the Section 5.3 configurations, each ending
+with the results table of `make collect`; natively `make` uses `./venv`, inside the Docker image the system python. The GitHub
+Actions workflow builds the Docker image and runs and checks the smoke rows on every push. `CHANGELOG.md` lists the changes
+since the evaluated version.
 
 ```
 run_row.sh            one table row or sensitivity configuration, end to end
@@ -151,13 +159,15 @@ prepare.sh            fixes applied to the Verse submodule working tree (idempot
 scripts/
   run_verse_headless.py   runs a Verse demo script without plot windows and saves every verified AnalysisTree
   verdicts.py             docking checks: goal containment on every leaf; entry box vs the mode-entry box B
-  pair_separation.py      certified minimum separation between two agents over a tree
+  pair_separation.py      certified minimum separation between two agents over a tree (--pos picks the position columns; --leaves reports the leaves)
+  collect_results.py      table of every row under out/ against expected_results.json, with tolerances
   sim_docking_terminal.py 20-run simulation probe (terminal states, entry estimates; the witnesses of Section 5.3)
   sim_docking_baseline.py / sim_ra_baseline.py   A/I Sim and F/I Sim baselines (N = 25)
   var_switch2_ie10.py / var_switch3_ie10.py      switch-track variants with initial estimation error 1.0
   variant_rows.py         turns variant outputs into table rows
 results/              trees (gzipped JSON), runtimes, diameters, verdict and simulation JSON from the runs behind the paper
-expected_results.md   per-row expected values, verdict rules, tolerances
+expected_results.md   per-row expected values, verdict rules, tolerances (expected_results.json: the same, machine-readable)
+provenance/           Verse branch log, library diff against upstream, SHA-256 manifests of both vendored trees (see PROVENANCE.md)
 env/native.sh         native environment setup
 Dockerfile            reproduction image
 ```
@@ -191,7 +201,9 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   Expected: the reach-avoid row prints a certified separation of 2.75 km, the rendezvous row completes with every leaf in `Complete`;
   both match `expected_results.md`. Natively: `bash env/native.sh python3.10` then `make smoke`.
 * **Full reproduction:** `make all` re-runs every row of Table 2 (about 2.5 hours on a laptop; the docking rows dominate), and
-  `make sensitivity` the configurations of Section 5.3 (about 2 hours). `expected_results.md` maps every row and every sensitivity
+  `make sensitivity` the configurations of Section 5.3 (about 2 hours); both work natively and inside the image
+  (`docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all`) and end with the table of `scripts/collect_results.py`,
+  which compares every row under `out/` with `expected_results.json`. `expected_results.md` maps every row and every sensitivity
   claim to the command that produces it, with the expected numbers and the tolerance to expect from the sampled bloating.
   The CORA and JuliaReach sides of the cross-tool comparison are not included; the Verse side is (`tools-baseline`).
 * **Reuse:** `run_row.sh` is a template for new rows (one `case` entry sets the scenario's constants), `scripts/verdicts.py` and
@@ -202,14 +214,20 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
 * Native path on macOS 15 (Apple M2, Python 3.10, 2026-10-10): fresh clone, `git submodule update --init --depth 1`,
   `prepare.sh`, then `run_row.sh rdv-2` and `run_row.sh apo-avoid` reproduced the expected verdicts and numbers.
 * Docker path on GitHub's `ubuntu-latest` runner (x86-64, CPU only), by the `smoke` workflow on every push: image build plus the
-  same two rows, with the reach-avoid certified separation checked against `expected_results.md`. Green as of 2026-10-11.
+  same two rows, checked against `expected_results.json`. Green as of 2026-10-11 (v1.0.1).
+* Native path on macOS 15 (Apple M2, Python 3.10, 2026-12-01, this version): `rdv-2`, `rdv-3`, `apo-avoid`, `apo-track-2`,
+  `apo-dock` with `collect_results.py` reporting every row within tolerance.
 
 ## Known quirks (handled by `prepare.sh` and `run_row.sh`)
 
 * Three paper scripts have `scenario.verify` commented out in the committed branch (the authors last ran them for simulation
   plots); `prepare.sh` re-enables the call and defines the timer the following print uses.
-* The 3-agent rendezvous script prints A/I and F/I with `diam_0 = 0.4`; the paper's row uses the initial width of that script,
-  `0.04`, hence 286.40 / 1248.03 in the paper versus 28.64 / 124.8 printed.
+* The 3-agent rendezvous script's verification block is commented out in the committed branch and its print divides by
+  `diam_0 = 0.4`; `prepare.sh` enables the block, with the timer it needs, and sets `diam_0 = 0.04`, the initial width of that
+  script, so the row prints the paper's 286.40 / 1248.03.
+* `scripts/pair_separation.py` measures the distance between position boxes; the spacecraft models have positions in columns
+  1–3 (the default) and the planar rendezvous agents in columns 1–2, column 3 being the heading, so `run_row.sh` passes `--pos 1 2`
+  for the `rdv` rows.
 * The MPC in the docking and reach-avoid agents solves with HiGHS (`cvxpy` + `highspy`). Without `highspy` the docking agent
   silently falls back to LQR and prints "MPC was unable to find a solution" on every step; the numbers then do not reproduce.
   Both packages are in `requirements-pinned.txt`.

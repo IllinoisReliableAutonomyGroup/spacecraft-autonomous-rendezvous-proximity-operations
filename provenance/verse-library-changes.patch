@@ -1,0 +1,920 @@
+diff --git a/verse/analysis/analysis_tree.py b/verse/analysis/analysis_tree.py
+index 3ec92b7..7425204 100644
+--- a/verse/analysis/analysis_tree.py
++++ b/verse/analysis/analysis_tree.py
+@@ -208,17 +208,19 @@ class AnalysisTreeNode:
+         return mode[track_mode_ind]
+ 
+     def get_mode(self, agent_id: str, mode: Sequence[str]) -> Optional[Sequence[str]]:
+-        """Filter out the agent mode(s) for a given agent"""
++        """Either trys to finds the AgentMode if TrackMode exists or returns mode"""
+         state_defs = self.agent[agent_id].decision_logic.state_defs
+         mode_def_names = next(iter(state_defs.values())).disc_type
+         track_mode_ind = index_of(mode_def_names, "TrackMode")
++        agent_mode_ind = index_of(mode_def_names, "AgentMode")
+         if track_mode_ind is None:
+             if len(mode) == 1:
+                 return mode[0]
+             return mode
+-        if len(mode_def_names) == 2:
+-            return mode[1 - track_mode_ind]
+-        return tuple(v for i, v in enumerate(mode) if i != track_mode_ind)
++        if agent_mode_ind is not None:
++            return mode[agent_mode_ind]
++        return None # no AgentMode found despite trackmode existing
++        # raise Exception("No \'AgentMode\' mode despite there existing a \'TrackMode\'")
+ 
+     @staticmethod
+     def _from_dict(data: Dict[str, Any]) -> "AnalysisTreeNode":
+diff --git a/verse/analysis/dryvr.py b/verse/analysis/dryvr.py
+index 06198e7..1af652d 100644
+--- a/verse/analysis/dryvr.py
++++ b/verse/analysis/dryvr.py
+@@ -35,7 +35,7 @@ def all_sensitivities_calc(training_traces: np.ndarray, initial_radii: np.ndarra
+                             training_traces[:, cur_time_ind, cur_dim_ind],
+                             (training_traces.shape[0], 1),
+                         ),
+-                        "chebychev",
++                        "chebyshev",
+                     )
+                     / normalizing_initial_set_radii[cur_dim_ind - 1]
+                 )
+@@ -155,13 +155,14 @@ def get_reachtube_segment(
+             np.all(reachtube_segment[:, 0, :] <= training_traces[trace_ind, 1:, :])
+             and np.all(reachtube_segment[:, 1, :] >= training_traces[trace_ind, 1:, :])
+         ):
+-            assert np.any(
+-                np.abs(training_traces[trace_ind, 0, 1:] - center_trace[0, 1:]) > initial_radii
+-            )
+-            print(
+-                f"Warning: Trace #{trace_ind}",
+-                "of this initial set is sampled outside of the initial set because of floating point error and is not contained in the initial set",
+-            )
++            # assert np.any(
++            #     np.abs(training_traces[trace_ind, 0, 1:] - center_trace[0, 1:]) > initial_radii
++            # )
++            # print(
++            #     f"Warning: Trace #{trace_ind}",
++            #     "of this initial set is sampled outside of the initial set because of floating point error and is not contained in the initial set",
++            # )
++            pass
+     return reachtube_segment
+ 
+ 
+diff --git a/verse/analysis/dryvr_disc.py b/verse/analysis/dryvr_disc.py
+index 36c7620..7a3c6a6 100644
+--- a/verse/analysis/dryvr_disc.py
++++ b/verse/analysis/dryvr_disc.py
+@@ -19,7 +19,7 @@ def all_sensitivities_calc(training_traces: np.ndarray, initial_radii: np.ndarra
+     y_points: np.array = np.zeros(
+         (normalizing_initial_set_radii.shape[0], trace_len - 1))
+     normalizing_initial_set_radii[np.where(
+-        normalizing_initial_set_radii == 0)] = 1.0
++        normalizing_initial_set_radii < 1e-10)] = 1.0
+     for cur_dim_ind in range(1, ndims):
+         # keyi: move out of loop
+         normalized_initial_points: np.array = training_traces[:,
+@@ -117,7 +117,8 @@ def get_reachtube_segment(training_traces: np.ndarray, initial_radii: np.ndarray
+     for trace_ind in range(training_traces.shape[0]):
+         if not (np.all(reachtube_segment[:, 0, :] <= training_traces[trace_ind, :, :]) and np.all(reachtube_segment[:, 1, :] >= training_traces[trace_ind, :, :])):
+             # assert np.any(np.abs(training_traces[trace_ind, 0, 1:]-center_trace[0, 1:]) > initial_radii), 
+-            print(f"Warning: Trace #{trace_ind}", "of this initial set is sampled outside of the initial set because of floating point error and is not contained in the initial set")
++            # print(f"Warning: Trace #{trace_ind}", "of this initial set is sampled outside of the initial set because of floating point error and is not contained in the initial set")
++            pass
+     return reachtube_segment
+ 
+ def calcCenterPoint(lower, upper):
+@@ -143,7 +144,7 @@ def calcCenterPoint(lower, upper):
+ def calcDelta(lower, upper):
+     """
+     Calculate the delta value between the lower and upper bound
+-    The function only supports list since we assue initial set is always list
++    The function only supports list since we assume initial set is always list
+ 
+     Args:
+         lower (list): lowerbound.
+@@ -184,6 +185,8 @@ def randomPoint(lower, upper, seed=None):
+ 
+         return [random.uniform(lower[i], upper[i]) for i in range(len(lower))]
+ 
++    raise Exception(f"Unexpected initial set type: expected a list or instance of int or floats, got {type(lower)}")
++
+ def trimTraces(traces):
+     """
+     trim all traces to the same length
+@@ -230,7 +233,6 @@ def calc_bloated_tube_dryvr(
+         Bloated reach tube
+ 
+     """
+-    # print(initial_set)
+     cur_center = calcCenterPoint(initial_set[0], initial_set[1])
+     cur_delta = calcDelta(initial_set[0], initial_set[1])
+     if traces is None:
+@@ -249,7 +251,7 @@ def calc_bloated_tube_dryvr(
+             max_idx = max(max_idx, ret_idx + 1)
+         for i in range(len(traces)):
+             traces[i] = traces[i][:max_idx]
+-
++                
+     # The major
+     if bloating_method == GLOBAL:
+         cur_reach_tube: np.ndarray = get_reachtube_segment(np.array(traces), np.array(cur_delta), "PWGlobal")
+diff --git a/verse/analysis/simulator.py b/verse/analysis/simulator.py
+index a038384..4c9f185 100644
+--- a/verse/analysis/simulator.py
++++ b/verse/analysis/simulator.py
+@@ -11,6 +11,7 @@ import warnings
+ import types
+ import sys
+ from enum import Enum
++import numpy as np
+ 
+ from verse.agents.base_agent import BaseAgent
+ from verse.analysis.incremental import CachedSegment, SimTraceCache, convert_sim_trans, to_simulate
+@@ -68,8 +69,8 @@ def pack_env(
+             else:
+                 if arg.is_list:
+                     env[other] = []
+-                else:
+-                    raise ValueError(f"Expected one {ego_ty_name} for {other}, got none")
++                # else:
++                    # raise ValueError(f"Expected one {ego_ty_name} for {other}, got none")
+ 
+     return env
+ 
+@@ -94,6 +95,8 @@ def check_sim_transitions(agent: BaseAgent, guards: List[Tuple], cont, disc, map
+ 
+     all_resets = defaultdict(list)
+     env = pack_env(agent, ego_ty_name, cont, disc, map)  # TODO: diff disc -> disc_vars?
++    env['np'] = np # FIXME: error occured along the lines of "name np not defined" -- why is this a bug in simulate but not verify and how to fix without this hack?
++
+     for path, disc_vars in guards:
+         # Collect all the hit guards for this agent at this time step
+         if eval(path.cond, env):
+@@ -205,6 +208,7 @@ class Simulator:
+         if config.print_level >= 1:
+             print("=============================================================")
+             print(f"node {node.id} start: {node.start_time}")
++            print(node.mode)
+         # print(f"node id: {node.id}")
+         cache_updates = []
+         for agent_id in node.agent:
+@@ -744,7 +748,7 @@ class Simulator:
+                 return all_asserts, dict(transitions), idx
+             if len(satisfied_guard) > 0:
+                 if print_level >= 1:
+-                    print(len(satisfied_guard))
++                    print(f"Length of satisfied guard: {len(satisfied_guard)}")
+                 for agent_idx, dest, next_init, paths in satisfied_guard:
+                     assert isinstance(paths, list)
+                     dest = tuple(dest)
+@@ -752,7 +756,14 @@ class Simulator:
+                     src_track = node.get_track(agent_idx, node.mode[agent_idx])
+                     dest_mode = node.get_mode(agent_idx, dest)
+                     dest_track = node.get_track(agent_idx, dest)
+-                    if dest_track == track_map.h(src_track, src_mode, dest_mode):
++                    map_modes = [[src_mode, src_track, dest_mode, dest_track]]
++
++                    # NOTE: propagating change from get_transition_verify_opt from verifier to allow transitions that aren't necessarily map transitions to be allowed
++                    # NOTE CONT: as before, want to make sure that map transitions are valid with the 'dest_track != track_map.h(src_track, src_mode, dest_mode)' line,
++                    # NOTE CONT: but also make sure that the transition occuring is actually a map transitions by checking that all map modes are defined, and we at least have a change in the Track or Agent mode
++                    if all(map_mode is not None for map_mode in map_modes) and (src_mode!=dest_mode or src_track!=dest_track) and dest_track != track_map.h(src_track, src_mode, dest_mode): 
++                        continue
++                    else:
+                         if print_level >= 2 and len(paths) > 0:
+                             print(agent, src_mode, src_track, "->", dest_mode, dest_track)
+                             print("start_time: ", node.start_time)
+diff --git a/verse/analysis/verifier.py b/verse/analysis/verifier.py
+index b988c5f..09ebcbc 100644
+--- a/verse/analysis/verifier.py
++++ b/verse/analysis/verifier.py
+@@ -24,6 +24,7 @@ from verse.map.lane_map import LaneMap
+ from verse.parser.parser import find, ModePath, unparse
+ from verse.agents.base_agent import BaseAgent
+ from verse.automaton import GuardExpressionAst, ResetExpression
++from tqdm import tqdm
+ 
+ pp = functools.partial(pprint.pprint, compact=True, width=130)
+ 
+@@ -332,7 +333,9 @@ class Verifier:
+             tube_length = 0
+         else:
+             tube_length = res_tube.shape[0]
+-        for combine_seg_idx in missing_seg_idx_list:
++        # print(f'{len(missing_seg_idx_list)} inits to combine')
++        # for combine_seg_idx in tqdm(missing_seg_idx_list): # NOTE: is it possible to parallelize this
++        for combine_seg_idx in missing_seg_idx_list: # NOTE: is it possible to parallelize this
+             rect_seg = initial_set[combine_seg_idx : combine_seg_idx + combine_seg_length]
+             combined_rect = None
+             for rect in rect_seg:
+@@ -463,7 +466,8 @@ class Verifier:
+                         sim_trace_num = params['sim_trace_num']
+                     else:
+                         sim_trace_num = SIMTRACENUM              
+-                    init = inits[0]
++
++                    init = inits[0] # FIXME: this makes no sense, should instead mirror what regular dryvr does; assuming this was put here as a placeholder
+                     if isinstance(init, np.ndarray):
+                         init = init.tolist()
+                     cur_bloated_tube = calc_bloated_tube_dryvr(
+@@ -480,6 +484,30 @@ class Verifier:
+                     )
+                     if isinstance(cur_bloated_tube, np.ndarray):
+                         cur_bloated_tube = cur_bloated_tube.tolist()
++
++                    # NOTE: fixing the issue listed above, current solution is the tighest but also slowest and has no compatibility with the combine_seg_length parameter
++                    # TODO: add compatibility with init_combine_seg or whatever
++                    # combined_inits = []
++                    # print(f'{len(inits)} traces to combine')
++                    # for init in inits:
++                    #     if isinstance(init, np.ndarray):
++                    #         init = init.tolist()
++                    #     combined_inits.append(init)
++
++                    # partitioned_traces = []
++                    # # TODO: parallelize this
++                    # for init in combined_inits:
++                    #     cur_bloated_tube = calc_bloated_tube_dryvr(
++                    #         mode, init, remain_time, consts.time_step, node.agent[agent_id].TC_simulate, 
++                    #         bloating_method, 100, sim_trace_num, lane_map=consts.lane_map, traces=traces
++                    #     )
++                    #     if isinstance(cur_bloated_tube, np.ndarray):
++                    #         cur_bloated_tube = cur_bloated_tube.tolist()
++                    #     partitioned_traces.append(cur_bloated_tube)
++                    
++                    # # Combine the results together
++                    # cur_bloated_tube = Verifier._union_traces(partitioned_traces, consts.reachability_method)
++
+                 elif consts.reachability_method == ReachabilityMethod.NEU_REACH:
+                     # pylint: disable=E0401
+                     from verse.analysis.NeuReach.NeuReach_onestep_rect import postCont
+@@ -537,6 +565,7 @@ class Verifier:
+                 # pp(("to sim", new_cache.keys(), len(paths_to_sim)))
+ 
+         # Get all possible transitions to next mode
++        # FIXME: weird bug using new dryvr_disc where length of next_init is 4096 even though all inits are the same
+         asserts, all_possible_transitions = Verifier.get_transition_verify_opt(
+             config, new_cache, paths_to_sim, node, consts.lane_map, consts.sensor
+         )
+@@ -1208,7 +1237,8 @@ class Verifier:
+                     if dest not in reset_dict[agent_id][reset_idx]:
+                         reset_dict[agent_id][reset_idx][dest] = []
+                     reset_dict[agent_id][reset_idx][dest].append(
+-                        (reset_rect, hit_idx, reset_list[-1])
++                        # (reset_rect, hit_idx, reset_list[-1])
++                        (reset_rect, hit_idx, reset_list)
+                     )
+ 
+         possible_transitions = []
+@@ -1218,15 +1248,22 @@ class Verifier:
+         for agent in reset_dict:
+             for reset_idx in reset_dict[agent]:
+                 for dest in reset_dict[agent][reset_idx]:
+-                    #output.x output.vx
+                     reset_data = tuple(map(list, zip(*reset_dict[agent][reset_idx][dest])))
+-                    paths = [r[-1] for r in reset_data[-1]]
++                    # paths = [r[-1] for r in reset_data[-1]]
++                    paths = [r[-1] for r in reset_data[-1][0]]
+                     transition = (agent, node.mode[agent], dest, *reset_data[:-1], paths)
+-                    src_mode = node.get_mode(agent, node.mode[agent])
++                    src_mode = node.get_mode(agent, node.mode[agent]) # this is explicitly the AgentMode mode
+                     src_track = node.get_track(agent, node.mode[agent])
+                     dest_mode = node.get_mode(agent, dest)
+                     dest_track = node.get_track(agent, dest)
+-                    if dest_track == track_map.h(src_track, src_mode, dest_mode):
++                    map_modes = [[src_mode, src_track, dest_mode, dest_track]]
++
++                    # if a map transition is being initiated but the map does not permit the transition, don't add to transition list
++                    # a map transition for now is defined as any transition that changes either the trackmode or agentmode
++                    # could potentially change to be any transition that changes both trackmode and agentmode 
++                    if all(map_mode is not None for map_mode in map_modes) and (src_mode!=dest_mode or src_track!=dest_track) and dest_track != track_map.h(src_track, src_mode, dest_mode): 
++                        continue
++                    else:
+                         if config.print_level >= 2:
+                             print(count)
+                         count += 1
+@@ -1305,7 +1342,9 @@ class Verifier:
+                         found = True
+                         break
+                 if not found:
+-                    raise ValueError(f"Reset continuous variable {cts_variable} not found")
++                    # raise ValueError(f"Reset continuous variable {cts_variable} not found")
++                    # NOTE: propogate this fix to main branch
++                    raise ValueError(f"Reset continuous variable {lhs} not found")
+                 # substituting low variables
+ 
+                 symbols = []
+@@ -1470,6 +1509,368 @@ class Verifier:
+         comb_list = list(itertools.product(*data_list))
+         return comb_list
+ 
++    """
++    Testing out new partitioning method for verify -- should work better on 
++    """
++    def compute_full_reachtube_partitioned(
++        self,
++        root: AnalysisTreeNode,
++        sensor,
++        time_horizon,
++        time_step,
++        max_height,
++        lane_map,
++        init_seg_length,
++        reachability_method,
++        run_num,
++        past_runs,
++        n,
++        partition_initial,
++        partition_dims: List, 
++        params={}, # NOTE: pretty sure this parameter is superfluous given the existance of 
++    ):
++        if max_height == None:
++            max_height = float("inf")
++
++        self.verification_queue: List[Tuple[AnalysisTreeNode, int]] = [(root, 0)]
++        self.result_refs = []
++        self.nodes = [root]
++        self.num_cached = 0
++        num_calls = 0
++        num_transitions = 0
++        consts = ReachConsts(
++            time_step,
++            lane_map,
++            init_seg_length,
++            reachability_method,
++            run_num,
++            past_runs,
++            sensor,
++            root.agent,
++        )
++        if self.config.parallel: # NOTE: not sure I'm going to bother with this at this stage
++            consts_ref = ray.put(consts)
++        while True:
++            wait = False
++            if len(self.verification_queue) > 0:
++                node, later = self.verification_queue.pop(0)
++                if node.height >= max_height - 1:
++                    print("max depth reached")
++                    continue
++                num_transitions += 1
++                remain_time = round(time_horizon - node.start_time, 10)
++                if remain_time <= 0:
++                    continue
++                # Use the new step function
++                self.proc_result(
++                    *self.compute_full_reachtube_step_partitioned(
++                        self.config,
++                        # NOTE: not worrying about caching right now
++                        {},  # cached_trans_tubes (simplified) 
++                        {},  # cached_tubes
++                        node,
++                        None,  # old_node_id
++                        later,
++                        remain_time,
++                        consts,
++                        max_height,
++                        n,
++                        partition_initial,
++                        partition_dims,
++                        params,
++                    ),
++                    max_height,
++                )
++                if len(self.result_refs) >= self.config.parallel_ver_ahead:
++                    wait = True
++            elif len(self.result_refs) > 0:
++                wait = True
++            else:
++                break
++            if wait:
++                [res], self.result_refs = ray.wait(self.result_refs)
++                (
++                    id,
++                    later,
++                    next_nodes,
++                    traces,
++                    assert_hits,
++                    cache_tube_updates,
++                    cache_trans_tube_updates,
++                ) = ray.get(res)
++                self.proc_result(
++                    id,
++                    later,
++                    next_nodes,
++                    traces,
++                    assert_hits,
++                    cache_tube_updates,
++                    cache_trans_tube_updates,
++                    max_height,
++                )
++        self.reachtube_tree = AnalysisTree(root)
++        self.num_transitions = num_transitions
++        return self.reachtube_tree
++
++    @staticmethod
++    def compute_full_reachtube_step_partitioned(
++        config: "ScenarioConfig",
++        cached_trans_tubes: Dict[str, CachedRTTrans],
++        cached_tubes: Dict[str, Tuple],
++        node: AnalysisTreeNode,
++        old_node_id: Optional[Tuple[int, int]],
++        later: int,
++        remain_time: float,
++        consts: ReachConsts,
++        max_height: int,
++        n: int,
++        partition_initial: bool,
++        partition_dims: List,
++        params={},
++    ) -> Tuple[int, int, List[AnalysisTreeNode], Dict[str, TraceType], list]:
++        if config.print_level >= 1:
++            print("=============================================================")
++            print(f"node {node.id} start: {node.start_time}")
++            print(node.mode)
++        
++        cache_trans_tube_updates = []
++        cache_tube_updates = []
++        next_nodes = []
++        
++        # Compute trace for each agent, handling multiple inits by propagating each and unioning
++        for agent_id in node.agent:
++            mode = node.mode[agent_id]
++            inits = node.init[agent_id]  # List of rects (may have multiple from partitioning)
++
++            if agent_id not in node.trace:
++                if len(inits) == 1:
++                    # Single init: compute as before
++                    cur_bloated_tube = Verifier._compute_trace_for_partition(
++                        mode, inits, remain_time, consts.time_step, node.agent[agent_id].TC_simulate, params, consts.reachability_method, consts.lane_map
++                    )
++                else:
++                    # Multiple inits: propagate each and union
++                    # TODO: parallelize/speed this up as much as possible -- I'm guessing this is the bottleneck (along with the sensor calls, but not much I can do about that)
++                    partitioned_traces = []
++                    for init_rect in inits:
++                        cur_bloated_tube = Verifier._compute_trace_for_partition(
++                            mode, [init_rect], remain_time, consts.time_step, node.agent[agent_id].TC_simulate, params, consts.reachability_method, consts.lane_map
++                        )
++                        partitioned_traces.append(cur_bloated_tube)
++                    cur_bloated_tube = Verifier._union_traces(partitioned_traces, consts.reachability_method)
++            
++                trace = np.array(cur_bloated_tube)
++                trace[:, 0] += node.start_time
++                node.trace[agent_id] = trace.tolist()
++    
++        # Check guards once (no loop)
++        asserts, all_possible_transitions = Verifier.get_transition_verify_opt(
++            config, {}, [], node, consts.lane_map, consts.sensor
++        )
++        node.assert_hits = asserts
++
++        if not config.unsafe_continue and asserts != None:
++            asserts, idx = asserts
++            for agent in node.agent:
++                node.trace[agent] = node.trace[agent][: (idx + 1) * 2]
++            return (
++                node.id,
++                later,
++                next_nodes,
++                node.trace,
++                asserts,
++                cache_tube_updates,
++                cache_trans_tube_updates,
++            )
++
++        # If guards hit, partition next_init for each transition and create children
++        if all_possible_transitions:
++            for transition in all_possible_transitions:
++                transit_agent_idx, src_mode, dest_mode, next_init, idx, path = transition
++
++                # NOTE: is this correct, or do I need indices from start to end as well 
++                start_idx = idx[0]  # Use start_idx as the hitting index, end_idx = idx[1] exists sometimes
++                
++                # Get the hitting set at start_idx
++                hitting_rect = combine_rect([node.trace[transit_agent_idx][start_idx * 2], node.trace[transit_agent_idx][start_idx * 2 + 1]])
++                
++                # Partition the hitting rect -- NOTE: fixing partitioning of time (0th dim always) and adding option to only partition a select number of partitions 
++                partitions = Verifier._partition_rect(hitting_rect, n, partition_dims)
++                
++                partitioned_inits = []
++                # TODO: possible to parallelize this too? 
++                for part in partitions:
++                    # Update state_dict with the partition for transit_agent_idx
++                    state_dict = {
++                        aid: (node.trace[aid][start_idx * 2 : start_idx * 2 + 2], node.mode[aid], node.static.get(aid, []))
++                        for aid in node.agent
++                    }
++                    state_dict[transit_agent_idx] = ([part[0], part[1]], node.mode[transit_agent_idx], node.static.get(transit_agent_idx, []))
++                    
++                    # Re-sense for the partition
++                    temp_dict = state_dict
++
++                    # I think commenting this if block and the one below should revert the behavior to before
++                    if src_mode != dest_mode:
++                        future_state_dict = copy.deepcopy(state_dict)
++                        future_state_dict[transit_agent_idx] = (future_state_dict[transit_agent_idx][0], dest_mode, future_state_dict[transit_agent_idx][2])
++                        temp_dict = future_state_dict
++
++                    cont_vars, disc_vars, len_dict = consts.sensor.sense(node.agent[transit_agent_idx], temp_dict, consts.lane_map, False)
++                    
++                    if src_mode != dest_mode: # NOTE: fixing disc_vars to how they were before the transition -- this seems pretty inefficient
++                        _, disc_vars, _ = consts.sensor.sense(node.agent[transit_agent_idx], state_dict, consts.lane_map, False)
++
++                    # Build reset_tuples for each path in the list
++                    reset_tuples = []
++                    for p in path:  # path is now a list of ModePath
++                        reset_expr = ResetExpression((p.var, p.val_veri))
++                        reset_tuple = (reset_expr, disc_vars, cont_vars, 0, p)  # guard_idx = 0 as placeholder
++                        reset_tuples.append(reset_tuple)
++                    
++                    # Reapply resets to get the rect for this partition
++                    dest_list, reset_rect = Verifier.apply_reset(
++                        node.agent[transit_agent_idx], reset_tuples, state_dict, consts.lane_map
++                    )
++                    # Assuming dest_list matches dest_mode, add the reset_rect
++                    partitioned_inits.append(reset_rect)
++                
++                # Create child node with partitioned inits
++                truncated_trace = {}
++                for agent_idx in node.agent:
++                    truncated_trace[agent_idx] = node.trace[agent_idx][start_idx * 2 :]
++                
++                next_node_mode = copy.deepcopy(node.mode)
++                next_node_static = node.static
++                next_node_uncertain_param = node.uncertain_param
++                next_node_mode[transit_agent_idx] = dest_mode
++                next_node_agent = node.agent
++                next_node_start_time = list(truncated_trace.values())[0][0][0]
++                next_node_init = {}
++                next_node_trace = {}
++                for agent_idx in next_node_agent:
++                    if agent_idx == transit_agent_idx:
++                        next_node_init[agent_idx] = partitioned_inits  # List of partitioned rects
++                    else:
++                        # TODO: verify that this actually works; haven't tested on multi-agent scenarios yet. if it doesn't, just copy what works from the original verify/compute_full_reachtube_step
++                        # NOTE: tested on toy example, should be fine, still verify more on more complex
++                        next_node_init[agent_idx] = [
++                            [truncated_trace[agent_idx][0][1:], truncated_trace[agent_idx][1][1:]]
++                        ]
++                        next_node_trace[agent_idx] = truncated_trace[agent_idx]
++
++                tmp = node.new_child(
++                    trace=next_node_trace,
++                    init=next_node_init,
++                    mode=next_node_mode,
++                    start_time=round(next_node_start_time, 10),
++                    id=-1,
++                )
++                next_nodes.append(tmp)
++
++        # As with normal verify, truncate trace if transitions occurred
++        if all_possible_transitions:
++            max_end_idx = max(idx[-1] for _, _, _, _, idx, _ in all_possible_transitions)
++            for agent_idx in node.agent:
++                node.trace[agent_idx] = node.trace[agent_idx][: (max_end_idx + 1) * 2]
++        
++        return (
++            node.id,
++            later,
++            next_nodes,
++            node.trace,
++            asserts,
++            cache_tube_updates,
++            cache_trans_tube_updates,
++        )
++
++    @staticmethod
++    def _partition_rect(rect: List, n: int, partition_dims: List = None):
++        """
++        Partition a rectangle [lb, ub] into sub-rectangles, only splitting along specified dimensions.
++        If partition_dims is None, partition all except dim 0 (time).
++        
++        NOTE: right now, partition_dims starts at 1 instead of 0; is this fine or is this unintuitive?
++        """
++        lb, ub = rect
++        d = len(lb)
++        
++        # Default: partition all dims except 0 (time)
++        if partition_dims is None:
++            partition_dims = [i for i in range(1, d)]  # Exclude 0
++        
++        # Ensure dim 0 is never partitioned
++        partition_dims = [dim for dim in partition_dims if dim != 0]
++        
++        # Identify varying dimensions among partition_dims
++        varying_dims = [i for i in partition_dims if lb[i] != ub[i]]
++        k = len(varying_dims)
++        if k == 0:
++            # No varying dims to partition: return the original rect
++            return [rect]
++        
++        partitions = []
++        for indices in itertools.product(range(n), repeat=k):
++            sub_lb = lb.copy()
++            sub_ub = ub.copy()
++            for idx, dim in enumerate(varying_dims):
++                step = (ub[dim] - lb[dim]) / n
++                sub_lb[dim] = lb[dim] + indices[idx] * step
++                sub_ub[dim] = lb[dim] + (indices[idx] + 1) * step
++            partitions.append([sub_lb, sub_ub])
++        return partitions
++
++    @staticmethod
++    def _compute_trace_for_partition(mode, inits, remain_time, time_step, sim_func, params, reachability_method, lane_map=None):
++        # Compute TC_simulate for a partition (reuse existing logic)
++        if reachability_method == ReachabilityMethod.DRYVR:
++            return Verifier.calculate_full_bloated_tube_simple(
++                None, None, False, mode, inits, remain_time, time_step, sim_func, params, 100, SIMTRACENUM, 1000, None, "", lane_map=lane_map
++            )[0]
++        elif reachability_method == ReachabilityMethod.DRYVR_DISC:
++            from verse.analysis.dryvr_disc import calc_bloated_tube_dryvr
++            bloating_method = 'PW'
++            if 'bloating_method' in params:
++                bloating_method = params['bloating_method']
++            traces = None
++            if 'traces' in params:
++                traces = params['traces']     
++            sim_trace_num = SIMTRACENUM
++            if 'sim_trace_num' in params:
++                sim_trace_num = params['sim_trace_num']
++            init = inits[0]
++            if isinstance(init, np.ndarray):
++                init = init.tolist()
++            cur_bloated_tube = calc_bloated_tube_dryvr(
++                mode,
++                init,
++                remain_time,
++                time_step,
++                sim_func,
++                bloating_method, 
++                100,
++                sim_trace_num,
++                lane_map=lane_map,
++                traces=traces
++            )
++            if isinstance(cur_bloated_tube, np.ndarray):
++                cur_bloated_tube = cur_bloated_tube.tolist()
++            return cur_bloated_tube
++        # Add cases for other methods as needed
++        else:
++            raise NotImplementedError(f"Partitioning not implemented for {reachability_method}")
++
++    @staticmethod
++    def _union_traces(traces, reachability_method):
++        # Union traces (list of lists of rectangles)
++        if not traces:
++            return []
++        unioned = []
++        for i in range(0, len(traces[0]), 2):
++            lb = np.minimum.reduce([t[i] for t in traces])
++            ub = np.maximum.reduce([t[i+1] for t in traces])
++            unioned.extend([lb.tolist(), ub.tolist()])
++        return unioned
+ 
+ def combine_rect(trace):
+     """
+diff --git a/verse/automaton/guard.py b/verse/automaton/guard.py
+index 4677d74..953eee8 100644
+--- a/verse/automaton/guard.py
++++ b/verse/automaton/guard.py
+@@ -67,6 +67,13 @@ class ValueSubstituter(ast.NodeTransformer):
+             elif node.op == ReductionType.All:
+                 self.generic_visit(node)
+                 return ast.BoolOp(op=ast.And(), values=self.val)
++            elif node.op == ReductionType.Sum:
++                self.generic_visit(node) # NOTE: TESTING
++                return ast.Call(
++                    func=ast.Name(id="sum", ctx=ast.Load()),
++                    args=[ast.List(elts=self.val, ctx=ast.Load())],
++                    keywords=[]
++                )
+         self.generic_visit(node)
+         return node
+ 
+diff --git a/verse/parser/parser.py b/verse/parser/parser.py
+index 2db775f..63be923 100644
+--- a/verse/parser/parser.py
++++ b/verse/parser/parser.py
+@@ -897,7 +897,8 @@ def proc(node: ast.AST, env: Env) -> Any:
+                 return node
+         if isinstance(node.func, ast.Name):
+             name = node.func.id
+-            if name not in ["any", "all"]:  # , "max", "min", "sum"]:      # TODO
++            # if name not in ["any", "all"]:  # , "max", "min", "sum"]:      # TODO
++            if name not in ["any", "all", "sum"]:  # , "max", "min"]:      # NOTE: TESTING
+                 raise NotImplementedError(f'unknown function "{name}"')
+             if len(node.args) != 1 or not isinstance(node.args[0], ast.GeneratorExp):
+                 raise NotImplementedError("reduction on non-generators")
+@@ -916,8 +917,13 @@ def proc(node: ast.AST, env: Env) -> Any:
+             def cond_trans(e: ast.expr, c: ast.expr) -> ast.expr:
+                 if op == ReductionType.Any:
+                     return ast.BoolOp(ast.And(), [e, c])
+-                else:
++                elif op == ReductionType.All:
+                     return ast.BoolOp(ast.Or(), [e, ast.UnaryOp(ast.Not(), c)])
++                elif op == ReductionType.Sum: # NOTE: TESTING
++                    # e if c else 0
++                    return ast.IfExp(test=c, body=e, orelse=ast.Constant(value=0))
++                else:
++                    raise NotImplementedError(f"Reduction type {op} not supported in cond_trans")
+ 
+             expr = proc(expr, env)
+             expr = cond_trans(expr, ast.BoolOp(ast.And(), ifs)) if len(ifs) > 0 else expr
+diff --git a/verse/plotter/plotter3D_new.py b/verse/plotter/plotter3D_new.py
+index 7698c1d..d3be486 100644
+--- a/verse/plotter/plotter3D_new.py
++++ b/verse/plotter/plotter3D_new.py
+@@ -357,6 +357,10 @@ def reachtube_tree_single_3d(
+     while queue != []:
+         node = queue.pop(0)
+         traces = node.trace
++
++        if agent_id not in traces: # hack, figure out why some agent_ids are not appearing in some nodes
++            continue 
++
+         trace = np.array(traces[agent_id])
+         max_id = len(trace) - 1
+         if combine_rect == None:
+diff --git a/verse/scenario/__init__.py b/verse/scenario/__init__.py
+index 34b11d9..d0b85f9 100644
+--- a/verse/scenario/__init__.py
++++ b/verse/scenario/__init__.py
+@@ -1,2 +1,2 @@
+ from . import scenario
+-from .scenario import *
++from .scenario import *
+\ No newline at end of file
+diff --git a/verse/scenario/scenario.py b/verse/scenario/scenario.py
+index 8aae741..69e4cdb 100644
+--- a/verse/scenario/scenario.py
++++ b/verse/scenario/scenario.py
+@@ -134,6 +134,10 @@ class Scenario:
+                 assert len(i) == len(
+                     list(agent.decision_logic.state_defs.values())[0].cont
+                 ), "the length of element in init not fit the number of continuous variables"
++            """
++            This check does not do what it's supposed to to
++            TODO: instead of checking with the number of variables in 
++            """
+             # print(agent.decision_logic.mode_defs)
+             assert len(init_mode) == len(
+                 list(agent.decision_logic.state_defs.values())[0].disc
+@@ -367,6 +371,54 @@ class Scenario:
+         self.past_runs.append(tree)
+         return tree
+ 
++    def verify_partitioned(self, time_horizon, time_step, n, max_height=None, partition_initial=False, partition_dims:List=None, params={}) -> AnalysisTree:
++        '''Compute the set of reachable states with optional partitioning for over-approximation, preserving branching.
++        
++        :param time_horizon: Time limit for verification.
++        :param time_step: Sampling period.
++        :param n: Number of partitions per dimension (used for over-approximation).
++        :param max_height: Maximum discrete transitions.
++        :param partition_initial: If True, partition initial set for over-approximation.
++        :param partition_dims: If given, partition only dims in list (1-indexed)
++        :param params: Additional parameters.
++        :return: AnalysisTree with branching preserved.
++        '''
++        _check_ray_init(self.config.parallel)
++        self._check_init()
++        root = AnalysisTreeNode.root_from_inits(
++            init={
++                aid: [init]
++                for aid, init in self.init_dict.items()
++            },
++            mode={
++                aid: tuple(elem if isinstance(elem, str) else elem.name for elem in modes)
++                for aid, modes in self.init_mode_dict.items()
++            },
++            static={aid: [elem.name for elem in modes] for aid, modes in self.static_dict.items()},
++            uncertain_param=self.uncertain_param_dict,
++            agent=self.agent_dict,
++            type=AnalysisTreeNodeType.REACH_TUBE,
++            ndigits=10,
++        )
++
++        tree = self.verifier.compute_full_reachtube_partitioned(
++            root,
++            self.sensor,
++            time_horizon,
++            time_step,
++            max_height,
++            self.map,
++            self.config.init_seg_length,
++            self.config.reachability_method,
++            len(self.past_runs),
++            self.past_runs,
++            n,
++            partition_initial,
++            partition_dims,
++            params,
++        )
++        self.past_runs.append(tree)
++        return tree
+ 
+ @dataclass
+ class ExprConfig:
+diff --git a/verse/stars/starset.py b/verse/stars/starset.py
+index f81010f..ea0dbf5 100644
+--- a/verse/stars/starset.py
++++ b/verse/stars/starset.py
+@@ -7,7 +7,7 @@ from z3 import *
+ from verse.plotter.plotterStar import *
+ import polytope as pc
+ from scipy.spatial import ConvexHull
+-from sklearn.decomposition import PCA
++# from sklearn.decomposition import PCA
+ from verse.utils.utils import sample_rect
+ from typing_extensions import List, Callable
+ 
+diff --git a/verse/utils/fixed_points.py b/verse/utils/fixed_points.py
+index 4e2de71..cb9fc25 100644
+--- a/verse/utils/fixed_points.py
++++ b/verse/utils/fixed_points.py
+@@ -45,11 +45,16 @@ def reach_at_fix(tree: AnalysisTree, t_lower: float = None, t_upper: float = Non
+ 
+             ### make error message for t_lower and t_upper
+             if t_lower is not None and t_upper is not None: ### may want to seperate this out into a seperate function
+-                for i in range(0, len(node.trace[agent]), 2): # just check the upper bound, time difference between lower and upper known to be time step of scenario
++                if agent not in node.trace: # NOTE: not all agents present in all modes -- is this desired? 
++                    continue 
++                loop_step = 1 if node.trace[agent][0][0] == node.trace[agent][1][0] else 2 # NOTE: so that 
++                # FIXME: the loop below only makes sense for dryvr, not dryvr_disc -- not important if solely using dryvr, but important to mention
++                for i in range(0, len(node.trace[agent])-1, loop_step): # just check the upper bound, time difference between lower and upper known to be time step of scenario
+                     if node.trace[agent][i][0]<t_lower: # first, use the time of the lower bound to see if we can add current node
+                         continue
+                     if node.trace[agent][i+1][0]>t_upper: # then, use the time of the upper bound to do the same thing
+                         break
++
+                     lower = list(node.trace[agent][i][1:]) # now strip out time and add agent's mode(s)
+                     upper = list(node.trace[agent][i+1][1:])
+                     for mode in modes[agent]: # assume that size of modes[agent] doesn't change between nodes
+diff --git a/verse/utils/star_diams.py b/verse/utils/star_diams.py
+index 881d1a7..326d7f0 100644
+--- a/verse/utils/star_diams.py
++++ b/verse/utils/star_diams.py
+@@ -111,4 +111,61 @@ def reach_star(traces, t_l: float = 0, t_u: float = None) -> Dict[str, List[Star
+                     reach[agent] = []
+                 reach[agent].append(cur[1]) # just store the star set
+     
+-    return reach
+\ No newline at end of file
++    return reach
++
++def sim_traces_to_dict_composed(sim_traces: List[AnalysisTreeNode]) -> Dict:
++    hist_dict = {}
++    for sim_trace in sim_traces:
++        queue = []
++        queue.append((sim_trace.root, None)) # NOTE: format of each thing on the queue is Node, history as hash
++        while len(queue):
++            cur_node: AnalysisTreeNode
++            cur_node, hist = queue.pop(0)
++            # Composing modes together
++            comp_modes = " | ".join(
++                "".join(seq) for seq in cur_node.mode.values()
++            )
++            new_hist = hash(str(hist)+comp_modes)
++            # Adding node in form of hashed mode + history of modes
++            if new_hist not in hist_dict:
++                hist_dict[new_hist] = {}
++            # Use temp_dict since I just want a single composed state per mode
++            temp_dict: Dict[float, List[float]] = {}
++            # Now, looping through each agent and time step, composing together agents but not distinct sim_traces
++            for agent in cur_node.trace:
++                for time_state in cur_node.trace[agent]:
++                    t, state = time_state[0], time_state[1:].tolist()
++                    if t not in temp_dict:
++                        temp_dict[t] = []
++                    temp_dict[t] += state
++
++            for time in temp_dict:
++                if time not in hist_dict[new_hist]:
++                    hist_dict[new_hist][time] = [] # NOTE: want a **list** of composed states, not just a single supercomposed state
++                hist_dict[new_hist][time].append(temp_dict[time])
++
++            for kid in cur_node.child:
++                queue.append((kid, new_hist))
++        
++    return hist_dict
++
++def sim_traces_to_diameters(sim_traces: List[AnalysisTreeNode]) -> List[float]:
++    hist_dict = sim_traces_to_dict_composed(sim_traces)
++    diams = []
++    # NOTE: use the hist_dict from the previous function, and go in order to compute the tighest hyperrectangle and l1 distance of that rectangle
++    for hist in hist_dict: # essentially for each node
++        for time in hist_dict[hist]:
++            # states = np.array(hist_dict[hist][time])
++            # min_rect, max_rect = states.min(axis=0), states.max(axis=0) # NOTE: I could just keep the dict structure and just put these in place of the states to get the tighest hyperrectangle given the states for each node
++            # diams.append(manhattan(min_rect, max_rect))
++    
++            states = hist_dict[hist][time]
++            # Filter out states with different dimensions
++            max_dim = max(len(state) for state in states)
++            filtered_states = [state for state in states if len(state) == max_dim]
++            if filtered_states:
++                states_array = np.array(filtered_states)
++                min_rect, max_rect = states_array.min(axis=0), states_array.max(axis=0) 
++                diams.append(manhattan(min_rect, max_rect))
++
++    return diams
+\ No newline at end of file

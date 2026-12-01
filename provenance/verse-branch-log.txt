@@ -1,0 +1,81 @@
+6a6c87a edited readme to be more relevant for running the satellite models
+09e28fa added docker image and quick start for the docker, if I had more time I would create a .devcontainer file to further automate the file. when running the container and testing out the demos, make sure to run the demos from the workspace directory so that the relative filenames work and note that plotting likely won't work
+5a0631e final changes; star_diams modified to add the stochastic approximation of the optimal reachset diam
+22acf61 pushing final changes w.r.t. paper--DO NOT MODIFY UNLESS MAKING PAPER DEMOS MORE CLEAR
+bd8bb21 more true to paper docking with parser scenario -- note that final scenario termination check based on existing rdvz benchmark that likewise uses assert to stop scenario
+3d3c7f4 added the simplified docking scenario and finished the simulations for the 2 car highway example
+0babc08 made some changes to the verify partition function, added the new highway scenarios, and updated some utils functions
+43e5108 further refining/getting results
+7f98237 still in process of getting data for paper
+27a2d39 testing that partition works on toy scenario; confirmed that regular dryvr doesn't work well with the current set-up, is this okay
+bc763c7 getting rid of unnecessary files
+6b5046e slightly modifying partitioning algorithm to allow for more granular partitions and doing more experiments on the simple stanley scenario; wondering if parallelism could help runtime in the verify_partition alg
+8c6f973 added first draft of verify partition and fixed some bugs with get_transition_opt where not all paths were being saved
+1380a70 added partitioning to parsed_function analogous to the parsed_sensor function and tested it on the docking scenario
+75054f5 using the new parser on the docking scenario
+921877f portioning off the new parsed sensor function into its own directory
+842155e added caching to sensor parser, implemented parsed sensor in vis scenario
+6f65c8f seems like vis_sensor working, it helps that I can see the intermediate variables as well TODO: add some accessability features e.g., direct from arraylike bounds to input_bounds, and check more sensor types I think testing on actual scenarios should wait until I verify that sensor functions behave like they should
+023591d have everything implemented, still need to test/validate for more complex/relevant functions
+e462ae3 adding utility files
+e76bc2e fixed args order for non-CROWN function (doesn't matter for CROWN functions) and added way to handle map functions
+b84b2ef got multiple bounds to work
+9adb29f starting work on getting inputs with multiple bounds to work (angles); created a temporary file to store stuff in case things go wrong and isolated handling crown functions as its own function
+c19b3d2 added some routing, still need to implement handling map functions, piecewise functions, and bounds that are not just single tuples
+12baf0c still working on new parser -- TODO: need way to distinguish between CROWN and non-CROWN functions, and then need way to handle variables with multiple bounds
+aa52f14 one part of piecewise function checker complete
+38d1ff0 added a bunch of angular bound utility functions
+d06388c specific sensor function seems to work, do more testing on it -- implement in actual scenario -- and then focus on making parser method
+5707439 hybrid sensor bound method sort of works, working on more comprehensive solution
+44a055a continuing work on the other examples. stanley_controller is pretty good to go, dubins vis is technically there but I'm not sure I'll be able to get interesting scenarios out of it
+125c0a9 added agent and sim sensor for visibility only rdvz; TODO: create basic DL file and demo file
+28b9815 last commit before new branch
+931071d curved highway added, maybe see if I can get intersection to work and/or use more interesting sensors
+ff7bcb5 parsed sensor now much more accurate because of set partitioning -- TODO: parsing function should be parallelized due to how large the input sets can be, also make sure the hash function also considers the nameof the function
+cb19841 splitting inputs leads to much better bounds -- next experiment with performance and runtime of split bounds
+c7c4293 got rdvz scenario working somewhat (still not quite sure what to do with that scenario), got large highway scearnio running (need to either cut down on number of npc cars, reduce time horizon, and/or switch to dryvr_disc to get a valid verification trace, and am working on improving the sensor parser
+9aacffa first try at fixing way sensor modes switching happens
+7bb072e so far, able to replicate behavior up to T=84s, need to figure out way to prevent extra branching with new framework
+5b75077 added other method of computing the sensor values
+5535152 should have commited this first, .pkl files shouldn't be added
+7aad420 should have commited this first, .pkl files shouldn't be added
+fe2c9e6 2D 1N satellite scenario added, note weirdness with 2+ non-NPC agents
+28cdafe 2D 1N satellite scenario added, note weirdness with 2+ non-NPC agents
+0177bb3 first draft of parsing sensor added
+1f915ce changing way transitions are checked -- only scenarios with maps should be subject to checks
+dd7018b testing that other scenarios work with current framework
+4359d15 added basic behavior cloning -- showing improvement but still not quite there yet
+8363125 starting work on neural controller and got multi satellite scenario going
+7b41999 getting reach-avoid scenario working with sensor kind of
+089968e basic angles-only sensor implemented, currently always active
+a35d463 first iteration of the multi-agent conditional switching scenario
+89fa23f commiting files to make git happy, consider reverting eventually
+b0122b7 commiting files to make git happy, consider reverting eventually
+3e148cb another idea for fixing sensor reset issue
+bb38793 need to figure out way so that there is a preference for which agent's sensor updates first
+a847c8e MPC controller implemented for reach-avoid scenario
+78a5815 confirmed that mpc works without caching
+c27c43d testing out performance of MPC on docking scenario
+660b27b first draft of new method of doing prox verification
+21e0dfc updating docking scenario, currently using proximity sensor increases conservativeness -- may be due to sampling outside of range -- also potentially an issue with combining reachsets but that shouldn't be an issue with dryvr_disc since dryvr_disc doesn't combine
+8740627 recovered desired behavior
+fdce804 trying out switching sensors
+8738056 basic/first draft reach avoid and docking for real
+f33017c basic/first draft reach avoid and docking
+0bbc36f think I fixed the issue -- needed to remember to set estimated values correctly even though they are not used since they affect bloating factor
+a403fe7 sim done for basic docking scenario, verification needs a fix when entering docking mode -- currently, true state mode uncertainty collaspes
+5b7b7e4 fixed angle wrapping issue when computing error bounds for proximity sensor
+b778462 finished first draft of proximity sensor for verification; using optimization to find error bounds
+73318ef got estimated state to work (I think)
+060e5c7 correctly showing (conservatively) hat x
+85d3bbe improving visualization slightly
+709fcba think fix worked, need to check error plots
+13b6436 first attempt at sensor propagation appears to be working
+26e4051 added way to show resulting nmt after control
+623f23d TC_sim seems to work
+360424f controller seems to be working
+78a3d4b starting better work
+cf3633a created new sensor class, new way to apply sensors, and new simulation flow
+d0d23c8 creating new agents to model slightly different behavior
+e77e055 demo can run
+22a0120 draft of agent file completed

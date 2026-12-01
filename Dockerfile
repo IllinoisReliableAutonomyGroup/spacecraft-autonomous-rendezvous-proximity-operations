@@ -12,6 +12,7 @@ COPY verse ./verse
 COPY auto_LiRPA ./auto_LiRPA
 RUN python -m pip install ./auto_LiRPA && python -m pip install --no-deps -e ./verse
 COPY scripts ./scripts
-COPY prepare.sh run_row.sh expected_results.md README.md ./
+COPY prepare.sh run_row.sh Makefile expected_results.md expected_results.json README.md CHANGELOG.md ./
 RUN bash prepare.sh
+# `docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all` reproduces the table; `... make collect` tabulates out/
 CMD ["bash"]
