@@ -1,8 +1,10 @@
 # Expected results
 
 Numbers the paper reports (Table 2 and Section 5.3) and what a reproduction run should give. Verification in Verse uses
-DryVR-style sampled bloating, so A/I and F/I vary by a few percent between runs; verdicts and certified separations were stable
-across every repetition we made (the one row whose submitted ratios no later run reproduced, apo-track-2, is noted below). Runtimes are wall-clock on an Apple M2 (CPU-only CROWN); Alex Yuan's original runs on a
+DryVR-style sampled bloating, so repetitions are not bit-identical, but A/I and F/I reproduce to the two decimals printed
+(repetitions on different machines differed below 0.1%, e.g. apo-avoid F/I 0.57524 and 0.57509); verdicts and certified
+separations were stable across every repetition we made. The one row whose submitted ratios no later run reproduced,
+apo-track-2, is noted below. Runtimes are wall-clock on an Apple M2 (CPU-only CROWN); Alex Yuan's original runs on a
 CUDA workstation were 1.5–4× slower in wall-clock for the docking rows and comparable elsewhere. "Paper" = values printed in
 the submission; "Repro" = this artifact on 2026-10-08/09 (`results/`).
 
