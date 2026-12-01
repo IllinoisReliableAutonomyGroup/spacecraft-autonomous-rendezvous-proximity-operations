@@ -12,6 +12,8 @@
 #          regenerated from the pristine copies in config/ at the start of every row, each edit is checked, and the pristine
 #          copies are put back on exit, so no row inherits the constants of the previous one. The docking sensitivity rows end
 #          with the Section 5.3 simulation probe (SIM runs, seed SEED, default 20 and 0), whose witness count is in sim_summary.json.
+#   SIM_ONLY=1 SIM=100 SEED=100 bash run_row.sh apo-dock-eps075   runs only the probe, with that row's constants, into
+#          out/<row>/sim_summary_s100_n100.json (more seeds and runs for a configuration whose witness count is in question).
 set -e
 cd "$(dirname "$0")"; ROOT=$PWD; V=$ROOT/verse; A=$V/demo/aprod
 if [ -n "$VENV" ]; then VENV=$(cd "$VENV" && pwd) || { echo "VENV=$VENV not found"; exit 1; }; PY=$VENV/bin/python; else PY=python; fi   # absolute: the run below changes directory
@@ -57,6 +59,17 @@ configure orbital_ra_sensor_gpa.py "$RA_S" "s/^epsilon = 0.5$/epsilon = $RA_EPS/
 configure orbital_ra_controller_gpa.py "$RA_C" "s/if ego.timer >= 900:/if ego.timer >= $RA_T:/" "if ego.timer >= $RA_T:"
 # the constants in effect for this run, read back from the files the scenario imports
 { echo "# $row  $(date -u +%FT%TZ)"; grep -H '^epsilon = ' "$DOCK_S" "$RA_S"; grep -H 'ego.timer >= ' "$DOCK_C" "$RA_C"; } | sed "s|$V/||" > "$OUT/config.txt"
+probe() {  # the Section 5.3 simulation probe with the constants in effect; files carry seed and N when run alone
+  tag=""; [ -n "$SIM_ONLY" ] && tag="_s${SEED:-0}_n$SIM"
+  echo "== $row: $SIM simulated runs (seed ${SEED:-0}): entries into Docking against B =="
+  ( cd "$V" && PYTHONPATH="$V:$A" "$PY" "$ROOT/scripts/sim_docking_terminal.py" "$V" "$SIM" "$OUT/sim_terminal$tag.json" --seed "${SEED:-0}" --box 8.5 -73 2.5 2 --summary "$OUT/sim_summary$tag.json" ) > "$OUT/sim$tag.log" 2>&1 \
+    || { echo "!! $row: the simulation probe failed; last lines of $OUT/sim$tag.log:"; tail -15 "$OUT/sim$tag.log"; exit 1; }
+  grep '\[sim\]' "$OUT/sim$tag.log" | tee "$OUT/sim_terminal$tag.txt"
+}
+if [ -n "$SIM_ONLY" ]; then
+  [ -n "$SIM" ] && [ "$SIM" -gt 0 ] || { echo "SIM_ONLY needs a docking row with a probe, or SIM=<runs>"; exit 1; }
+  probe; exit 0
+fi
 echo "== $row: verifying ($script) =="
 rm -f "$OUT"/tree_0.json "$OUT"/tree_0.pkl "$OUT"/tree_runs.jsonl
 set +e
@@ -79,10 +92,5 @@ case $row in
                echo "property: every agent in Complete at every leaf, largest leaf upper bound <= 3.1 m (eps_R), smallest lower bound over the run >= 1 m (d_min)" ;;
   tools-baseline) echo "cross-tool baseline: compare runtime and F/I with expected_results.md" ;;
 esac
-if [ -n "$SIM" ] && [ "$SIM" -gt 0 ]; then
-  echo "== $row: $SIM simulated runs (seed ${SEED:-0}): entries into Docking against B =="
-  ( cd "$V" && PYTHONPATH="$V:$A" "$PY" "$ROOT/scripts/sim_docking_terminal.py" "$V" "$SIM" "$OUT/sim_terminal.json" --seed "${SEED:-0}" --box 8.5 -73 2.5 2 --summary "$OUT/sim_summary.json" ) > "$OUT/sim.log" 2>&1 \
-    || { echo "!! $row: the simulation probe failed; last lines of $OUT/sim.log:"; tail -15 "$OUT/sim.log"; exit 1; }
-  grep '\[sim\]' "$OUT/sim.log" | tee "$OUT/sim_terminal.txt"
-fi
+if [ -n "$SIM" ] && [ "$SIM" -gt 0 ]; then probe; fi
 echo "== $row: outputs in $OUT =="
