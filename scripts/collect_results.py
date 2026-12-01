@@ -109,7 +109,16 @@ for row, e in exp["rows"].items():
             if not close(m, e["min_separation"], tol["separation_rel"], tol["separation_abs"]): problems.append(f"separation {m:.3f} vs {e['min_separation']}")
     except FileNotFoundError as err:
         problems.append(f"missing {os.path.basename(err.filename)}")
-    if e.get("verdict") and verdict != e["verdict"]:
+    simf = os.path.join(d, "sim_summary.json")
+    if e.get("sim") and os.path.exists(simf):
+        sm = json.load(open(simf))
+        check_txt += f"; simulation: {sm['witnesses']} of {sm['N']} runs enter Docking outside B (seed {sm['seed']})"
+        want = e["sim"].get("witnesses")
+        if want is not None and sm["witnesses"] != want: problems.append(f"witnesses {sm['witnesses']} vs {want}")
+        if sm["witnesses"] > 0: verdict = "violated"
+    elif e.get("sim"):
+        check_txt += "; simulation probe not run"
+    if e.get("verdict") and verdict != e["verdict"] and not (verdict == "violated" and e["verdict"] == "inconclusive"):
         problems.append(f"verdict {verdict} vs {e['verdict']}")
     status = "ok" if not problems else "FAIL: " + "; ".join(problems)
     if problems: failed.append(row)

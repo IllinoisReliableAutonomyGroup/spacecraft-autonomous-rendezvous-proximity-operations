@@ -1,24 +1,277 @@
 {
- "_comment": "Machine-readable companion of expected_results.md, read by scripts/collect_results.py. Values are the artifact's own runs (Apple M2, 2026-10-08/09, results/); runtimes are informational. A/I and F/I are compared within max(ratio_abs, ratio_rel * expected) because the continuous post bloats sampled trajectories; certified separations within max(separation_abs, separation_rel * expected); verdicts exactly. 'config' lists the constants the row must run with (ground-noise radius epsilon in km, ground update period in s) for the sensor and controller files the scenario imports.",
- "tolerance": {"ratio_rel": 0.10, "ratio_abs": 0.03, "separation_rel": 0.10, "separation_abs": 0.05},
+ "_comment": "Machine-readable companion of expected_results.md, read by scripts/collect_results.py. Values are the artifact's own runs (Apple M2, 2026-10-08/09, results/); runtimes are informational. A/I and F/I are compared within max(ratio_abs, ratio_rel * expected) because the continuous post bloats sampled trajectories; certified separations within max(separation_abs, separation_rel * expected); verdicts exactly. 'config' lists the constants the row must run with (ground-noise radius epsilon in km, ground update period in s) for the sensor and controller files the scenario imports. 'sim' on the docking sensitivity rows: the Section 5.3 probe; 'witnesses' is the count with the default seed once established (null: report only), 'witnesses_unseeded_2026_10' the count of the unseeded October run the submission reports.",
+ "tolerance": {
+  "ratio_rel": 0.1,
+  "ratio_abs": 0.03,
+  "separation_rel": 0.1,
+  "separation_abs": 0.05
+ },
  "rows": {
-  "apo-dock":          {"n": 18, "runtime_s": 1040, "AI": 0.70, "FI": 0.73, "verdict": "verified",     "check": "docking", "config": {"dock": [0.5, 900]}},
-  "apo-dock-T10":      {"n": 18, "runtime_s": 665,  "AI": 0.63, "FI": 0.81, "verdict": "verified",     "check": "docking", "config": {"dock": [0.5, 600]}},
-  "apo-avoid":         {"n": 24, "runtime_s": 103,  "AI": 0.66, "FI": 0.58, "verdict": "verified",     "check": "separation", "min_separation": 2.75, "threshold": 2.5, "config": {"ra": [0.5, 900]}},
-  "apo-avoid-eps025":  {"n": 24, "runtime_s": 101,  "AI": 0.60, "FI": 0.50, "verdict": "verified",     "check": "separation", "min_separation": 3.87, "threshold": 2.5, "config": {"ra": [0.25, 900]}},
-  "apo-avoid-T10":     {"n": 24, "runtime_s": 101,  "AI": 0.59, "FI": 0.62, "verdict": "verified",     "check": "separation", "min_separation": 3.82, "threshold": 2.5, "config": {"ra": [0.5, 600]}},
-  "apo-track-2":       {"n": 36, "runtime_s": 147,  "AI": 0.68, "FI": 0.55, "verdict": "inconclusive", "check": "separation", "min_separation": 0.94, "threshold": 5.0, "config": {}},
-  "apo-track-2-e1":    {"n": 36, "runtime_s": 159,  "AI": 0.47, "FI": 0.55, "verdict": "verified",     "check": "separation", "min_separation": 5.40, "threshold": 5.0, "config": {}},
-  "apo-track-3":       {"n": 54, "runtime_s": 459,  "AI": 0.87, "FI": 0.82, "verdict": "inconclusive", "check": "separation", "min_separation": 0.94, "threshold": 5.0, "config": {}},
-  "apo-track-3-e1":    {"n": 54, "runtime_s": 490,  "AI": 0.75, "FI": 0.82, "verdict": "verified",     "check": "separation", "min_separation": 5.40, "threshold": 5.0, "config": {}},
-  "rdv-2":             {"n": 8,  "runtime_s": 6,    "AI": 4.76, "FI": 24.12, "verdict": "verified",    "check": "rdv", "min_separation": 1.05, "leaf_upper_max": 3.05, "eps_R": 3.1, "d_min": 1.0, "config": {}},
-  "rdv-3":             {"n": 12, "runtime_s": 144,  "AI": 286.40, "FI": 1248.03, "verdict": "inconclusive", "check": "rdv", "min_separation": 0.0, "eps_R": 3.1, "d_min": 1.0, "config": {}},
-  "tools-baseline":    {"n": 18, "runtime_s": 12.5, "AI": 1.32, "FI": 1.18, "verdict": null,           "check": "none", "config": {}},
-  "apo-dock-degraded": {"n": 18, "runtime_s": 1582, "AI": 1.04, "FI": 0.80, "verdict": "inconclusive", "check": "docking", "config": {"dock": [1.25, 1200]}, "note": "sets: goal verified, entry box leaves B; 5 of 20 simulated runs enter Docking outside B, so the paper reports violated"},
-  "apo-dock-eps075":   {"n": 18, "runtime_s": null, "AI": 0.79, "FI": 0.80, "verdict": "inconclusive", "check": "docking", "config": {"dock": [0.75, 900]}, "note": "entry box x up to 11.47 km leaves B by < 0.5 km; 0 of 20 simulated runs outside B"},
-  "apo-dock-eps100":   {"n": 18, "runtime_s": null, "AI": 0.87, "FI": 0.86, "verdict": "inconclusive", "check": "docking", "config": {"dock": [1.0, 900]}, "note": "entry box x up to 12.75 km; 5 of 20 simulated runs outside B, so the paper reports violated"},
-  "apo-dock-T20":      {"n": 18, "runtime_s": null, "AI": 0.84, "FI": 0.60, "verdict": "inconclusive", "check": "docking", "config": {"dock": [0.5, 1200]}, "note": "entry box x up to 11.32, y up to -70.76 km; 0 of 20 simulated runs outside B"},
-  "apo-avoid-eps075":  {"n": 24, "runtime_s": null, "AI": 0.73, "FI": 0.65, "verdict": "inconclusive", "check": "separation", "min_separation": 1.62, "threshold": 2.5, "config": {"ra": [0.75, 900]}},
-  "apo-avoid-eps100":  {"n": 24, "runtime_s": null, "AI": 0.80, "FI": 0.72, "verdict": "inconclusive", "check": "separation", "min_separation": 0.37, "threshold": 2.5, "config": {"ra": [1.0, 900]}}
+  "apo-dock": {
+   "n": 18,
+   "runtime_s": 1040,
+   "AI": 0.7,
+   "FI": 0.73,
+   "verdict": "verified",
+   "check": "docking",
+   "config": {
+    "dock": [
+     0.5,
+     900
+    ]
+   }
+  },
+  "apo-dock-T10": {
+   "n": 18,
+   "runtime_s": 665,
+   "AI": 0.63,
+   "FI": 0.81,
+   "verdict": "verified",
+   "check": "docking",
+   "config": {
+    "dock": [
+     0.5,
+     600
+    ]
+   }
+  },
+  "apo-avoid": {
+   "n": 24,
+   "runtime_s": 103,
+   "AI": 0.66,
+   "FI": 0.58,
+   "verdict": "verified",
+   "check": "separation",
+   "min_separation": 2.75,
+   "threshold": 2.5,
+   "config": {
+    "ra": [
+     0.5,
+     900
+    ]
+   }
+  },
+  "apo-avoid-eps025": {
+   "n": 24,
+   "runtime_s": 101,
+   "AI": 0.6,
+   "FI": 0.5,
+   "verdict": "verified",
+   "check": "separation",
+   "min_separation": 3.87,
+   "threshold": 2.5,
+   "config": {
+    "ra": [
+     0.25,
+     900
+    ]
+   }
+  },
+  "apo-avoid-T10": {
+   "n": 24,
+   "runtime_s": 101,
+   "AI": 0.59,
+   "FI": 0.62,
+   "verdict": "verified",
+   "check": "separation",
+   "min_separation": 3.82,
+   "threshold": 2.5,
+   "config": {
+    "ra": [
+     0.5,
+     600
+    ]
+   }
+  },
+  "apo-track-2": {
+   "n": 36,
+   "runtime_s": 147,
+   "AI": 0.68,
+   "FI": 0.55,
+   "verdict": "inconclusive",
+   "check": "separation",
+   "min_separation": 0.94,
+   "threshold": 5.0,
+   "config": {}
+  },
+  "apo-track-2-e1": {
+   "n": 36,
+   "runtime_s": 159,
+   "AI": 0.47,
+   "FI": 0.55,
+   "verdict": "verified",
+   "check": "separation",
+   "min_separation": 5.4,
+   "threshold": 5.0,
+   "config": {}
+  },
+  "apo-track-3": {
+   "n": 54,
+   "runtime_s": 459,
+   "AI": 0.87,
+   "FI": 0.82,
+   "verdict": "inconclusive",
+   "check": "separation",
+   "min_separation": 0.94,
+   "threshold": 5.0,
+   "config": {}
+  },
+  "apo-track-3-e1": {
+   "n": 54,
+   "runtime_s": 490,
+   "AI": 0.75,
+   "FI": 0.82,
+   "verdict": "verified",
+   "check": "separation",
+   "min_separation": 5.4,
+   "threshold": 5.0,
+   "config": {}
+  },
+  "rdv-2": {
+   "n": 8,
+   "runtime_s": 6,
+   "AI": 4.76,
+   "FI": 24.12,
+   "verdict": "verified",
+   "check": "rdv",
+   "min_separation": 1.05,
+   "leaf_upper_max": 3.05,
+   "eps_R": 3.1,
+   "d_min": 1.0,
+   "config": {}
+  },
+  "rdv-3": {
+   "n": 12,
+   "runtime_s": 144,
+   "AI": 286.4,
+   "FI": 1248.03,
+   "verdict": "inconclusive",
+   "check": "rdv",
+   "min_separation": 0.0,
+   "eps_R": 3.1,
+   "d_min": 1.0,
+   "config": {}
+  },
+  "tools-baseline": {
+   "n": 18,
+   "runtime_s": 12.5,
+   "AI": 1.32,
+   "FI": 1.18,
+   "verdict": null,
+   "check": "none",
+   "config": {}
+  },
+  "apo-dock-degraded": {
+   "n": 18,
+   "runtime_s": 1582,
+   "AI": 1.04,
+   "FI": 0.8,
+   "verdict": "inconclusive",
+   "check": "docking",
+   "config": {
+    "dock": [
+     1.25,
+     1200
+    ]
+   },
+   "note": "sets: goal verified, entry box leaves B; 5 of 20 simulated runs enter Docking outside B, so the paper reports violated",
+   "sim": {
+    "N": 20,
+    "witnesses_unseeded_2026_10": 5,
+    "witnesses": null
+   }
+  },
+  "apo-dock-eps075": {
+   "n": 18,
+   "runtime_s": null,
+   "AI": 0.79,
+   "FI": 0.8,
+   "verdict": "inconclusive",
+   "check": "docking",
+   "config": {
+    "dock": [
+     0.75,
+     900
+    ]
+   },
+   "note": "entry box x up to 11.47 km leaves B by < 0.5 km; 0 of 20 simulated runs outside B",
+   "sim": {
+    "N": 20,
+    "witnesses_unseeded_2026_10": 0,
+    "witnesses": null
+   }
+  },
+  "apo-dock-eps100": {
+   "n": 18,
+   "runtime_s": null,
+   "AI": 0.87,
+   "FI": 0.86,
+   "verdict": "inconclusive",
+   "check": "docking",
+   "config": {
+    "dock": [
+     1.0,
+     900
+    ]
+   },
+   "note": "entry box x up to 12.75 km; 5 of 20 simulated runs outside B, so the paper reports violated",
+   "sim": {
+    "N": 20,
+    "witnesses_unseeded_2026_10": 5,
+    "witnesses": null
+   }
+  },
+  "apo-dock-T20": {
+   "n": 18,
+   "runtime_s": null,
+   "AI": 0.84,
+   "FI": 0.6,
+   "verdict": "inconclusive",
+   "check": "docking",
+   "config": {
+    "dock": [
+     0.5,
+     1200
+    ]
+   },
+   "note": "entry box x up to 11.32, y up to -70.76 km; 0 of 20 simulated runs outside B",
+   "sim": {
+    "N": 20,
+    "witnesses_unseeded_2026_10": 0,
+    "witnesses": null
+   }
+  },
+  "apo-avoid-eps075": {
+   "n": 24,
+   "runtime_s": null,
+   "AI": 0.73,
+   "FI": 0.65,
+   "verdict": "inconclusive",
+   "check": "separation",
+   "min_separation": 1.62,
+   "threshold": 2.5,
+   "config": {
+    "ra": [
+     0.75,
+     900
+    ]
+   }
+  },
+  "apo-avoid-eps100": {
+   "n": 24,
+   "runtime_s": null,
+   "AI": 0.8,
+   "FI": 0.72,
+   "verdict": "inconclusive",
+   "check": "separation",
+   "min_separation": 0.37,
+   "threshold": 2.5,
+   "config": {
+    "ra": [
+     1.0,
+     900
+    ]
+   }
+  }
  }
 }
