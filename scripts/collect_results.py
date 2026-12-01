@@ -3,13 +3,15 @@
 
 For every out/<row>/ written by run_row.sh: runtime and node count from tree_runs.jsonl, A/I and F/I from the scenario
 script's output in run.log, the property check from verdict.json (docking rows) or separation.json (the others), and the
-constants in effect from config.txt. Each present row is compared with expected_results.json: the constants exactly, the
-verdict exactly, A/I and F/I within the tolerance given there (the continuous post bloats sampled trajectories, so they vary
-between runs), certified separations within theirs. Runtimes are reported, not checked. Exit status 1 if a present row fails.
+constants in effect from config.txt, and on the docking sensitivity rows the witness counts of the simulation probe from
+sim_summary.json (seed 0, 20 runs) and any sim_summary_s<seed>_n<N>.json a SIM_ONLY run left. Each present row is compared with
+expected_results.json: the constants exactly, the verdict exactly ('violated' accepted where 'inconclusive' is expected), A/I and
+F/I within the tolerance given there (the continuous post bloats sampled trajectories, so they vary between runs), certified
+separations within theirs, witness counts within witness_abs. Runtimes are reported, not checked. Exit status 1 if a present row fails.
 
 usage: python collect_results.py <out_dir> [--expected expected_results.json] [--markdown table.md]
 """
-import sys, os, re, json, argparse
+import sys, os, re, json, argparse, glob
 
 ap = argparse.ArgumentParser()
 ap.add_argument("out_dir")
@@ -114,8 +116,14 @@ for row, e in exp["rows"].items():
         sm = json.load(open(simf))
         check_txt += f"; simulation: {sm['witnesses']} of {sm['N']} runs enter Docking outside B (seed {sm['seed']})"
         want = e["sim"].get("witnesses")
-        if want is not None and sm["witnesses"] != want: problems.append(f"witnesses {sm['witnesses']} vs {want}")
+        if want is not None and abs(sm["witnesses"] - want) > tol.get("witness_abs", 0): problems.append(f"witnesses {sm['witnesses']} vs {want} (seed {sm['seed']})")
         if sm["witnesses"] > 0: verdict = "violated"
+        for f in sorted(glob.glob(os.path.join(d, "sim_summary_s*_n*.json"))):
+            s2 = json.load(open(f))
+            check_txt += f"; {s2['N']}-run probe (seed {s2['seed']}): {s2['witnesses']} outside B"
+            want2 = e["sim"].get(f"witnesses_seed{s2['seed']}_n{s2['N']}")
+            if want2 is not None and abs(s2["witnesses"] - want2) > tol.get("witness_abs", 0): problems.append(f"{s2['N']}-run witnesses {s2['witnesses']} vs {want2}")
+            if s2["witnesses"] > 0: verdict = "violated"
     elif e.get("sim"):
         check_txt += "; simulation probe not run"
     if e.get("verdict") and verdict != e["verdict"] and not (verdict == "violated" and e["verdict"] == "inconclusive"):

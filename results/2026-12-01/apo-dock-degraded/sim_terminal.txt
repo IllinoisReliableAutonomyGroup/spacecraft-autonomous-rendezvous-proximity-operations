@@ -1,0 +1,5 @@
+[sim] 20 terminal states from 20 sims; 0 stopped by the Docked assert, 20 ran to the horizon
+[sim] terminal |r| km: min 0.5194 max 2.4099 | terminal |v| m/s: min 39.530 max 49.808 | t_end: min 3000 max 3000
+[sim] closest approach |r| km: min 0.3974 max 1.8068 at t in [2974, 3000] s, |v| there m/s: min 39.506 max 63.848
+[sim] Docking entry with the estimate outside B = [6.0, 11.0] x [-75.0, -71.0] km: 5 of 20 runs (seed 0); first witness sim 3: estimate (7.84, -75.13) km, true (7.44, -74.49) km at t = 2463 s
+[sim] Docking entry: t in [2404, 2478] s; est-true offset km: x in [-0.980, 1.194], y in [-1.042, 0.795]; true xy range x [7.01, 7.46] y [-74.56, -69.95]

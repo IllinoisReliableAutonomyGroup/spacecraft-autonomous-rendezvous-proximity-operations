@@ -1,0 +1,30 @@
+{
+ "tree": "/private/tmp/claude-507/-Users-mitras-Github-Sayan-2026-VerseSensor2026/1c6b7918-b842-44e9-9350-a5630f7afa6f/scratchpad/artifact/repo/out/apo-track-3/tree_0.json",
+ "pos": [
+  1,
+  2,
+  3
+ ],
+ "unit": "km",
+ "pairs": {
+  "deputy vs deputy_ahead": {
+   "min_lower": 0.9381208379446377,
+   "upper_there": 23.69175386273771,
+   "t": 241.0,
+   "node": 2
+  },
+  "deputy vs deputy_aheader": {
+   "min_lower": 42.401374049371626,
+   "upper_there": 50.367440970450986,
+   "t": 4500.0,
+   "node": 34
+  },
+  "deputy_ahead vs deputy_aheader": {
+   "min_lower": 31.693780564538613,
+   "upper_there": 40.554852905917244,
+   "t": 4501.0,
+   "node": 34
+  }
+ },
+ "leaves": null
+}

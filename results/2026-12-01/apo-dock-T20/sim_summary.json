@@ -1,0 +1,13 @@
+{
+ "seed": 0,
+ "N": 20,
+ "box": [
+  8.5,
+  -73.0,
+  2.5,
+  2.0
+ ],
+ "witnesses": 0,
+ "witness_sims": [],
+ "no_entry": 0
+}

@@ -10,6 +10,18 @@
   paper's 286.40 / 1248.03 instead of raising `NameError: name 'start' is not defined` after verification.
 * **Failures are visible.** `run_row.sh` exits non-zero when the scenario script raises or produces no tree (v1.0.1 masked this
   with `|| true`), records the constants in effect in `out/<row>/config.txt`, and writes the property check as JSON.
+* **Constants per row.** The four Verse files that carry the scenario constants (docking and reach-avoid sensor and controller)
+  are regenerated from the pristine copies in `config/` at the start of every row, each edit is checked, and the copies are put
+  back on exit. v1.0.1 edited the files in place and restored them with `git checkout`, which does nothing in the archive, so
+  under `make all` the apo-avoid-T10 row ran with the 0.25 km noise left by apo-avoid-eps025.
+* **Section 5.3 probe.** `scripts/sim_docking_terminal.py` seeds numpy and Verse's `simulate_multi` (`--seed`, default 0),
+  counts the runs that enter Docking with the estimate outside B (`--box`), and writes `sim_summary.json`; `run_row.sh` runs it
+  after each docking sensitivity row (`SIM` runs, seed `SEED`; `SIM_ONLY=1` runs it alone), so the count is tied to the row's
+  constants and reproduces. With seed 0 and 20 runs: 5 witnesses at 1.25 km and 20 min, 0 at 0.75 km, 3 at 1.0 km, 0 at 20 min;
+  with seed 100 and 100 runs: 3 at 0.75 km and 0 at 20 min. The v1.0.1 probe was unseeded and imported whatever constants the
+  previous row had left in place, which can produce the 4 of 20 a reviewer saw.
+* **Full reproduction, 2026-12-01.** `make all` and `make sensitivity` on an Apple M2: every row within tolerance; the runtimes in
+  `expected_results.json` and the small outputs under `results/2026-12-01/` are from this run.
 * **Results table.** `scripts/collect_results.py` tabulates every row under `out/` against `expected_results.json` (verdict and
   constants exactly, A/I and F/I and certified separations within stated tolerances) and exits non-zero on a mismatch;
   `make smoke`, `make all`, and `make sensitivity` end with it, and the CI smoke workflow checks the two smoke rows with it.

@@ -1,0 +1,49 @@
+`polytope` failed to import `cvxopt.glpk`.
+will use `scipy.optimize.linprog`
+<frozen importlib._bootstrap>:914: ImportWarning:
+
+_SixMetaPathImporter.find_spec() not found; falling back to find_module()
+
+<frozen importlib._bootstrap>:914: ImportWarning:
+
+_SixMetaPathImporter.find_spec() not found; falling back to find_module()
+
+[(<GOMode.Passive: 1>, <POMode.Passive: 1>, <TrajMode.Normal: 1>), (<GOMode.Passive: 1>,)]
+<class 'list'>
+=============================================================
+node 0 start: 0
+{'deputy': ('Passive', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 1 start: 600.0
+{'deputy': ('Active', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 2 start: 600.0
+{'deputy': ('Passive', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 3 start: 1200.0
+{'deputy': ('Active', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 4 start: 1200.0
+{'deputy': ('Passive', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 5 start: 1800.0
+{'deputy': ('Active', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 6 start: 1800.0
+{'deputy': ('Passive', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 7 start: 2400.0
+{'deputy': ('Active', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 8 start: 2400.0
+{'deputy': ('Passive', 'Passive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 9 start: 2494.0
+{'deputy': ('Passive', 'OActive', 'Normal'), 'obs': ('Passive',)}
+=============================================================
+node 10 start: 2494.0
+{'deputy': ('Passive', 'OActive', 'Avoid'), 'obs': ('Passive',)}
+[runner] verify finished in 70.56 s, 11 nodes, saved /private/tmp/claude-507/-Users-mitras-Github-Sayan-2026-VerseSensor2026/1c6b7918-b842-44e9-9350-a5630f7afa6f/scratchpad/artifact/repo/out/apo-avoid-T10/tree_0.json
+Simulaion time: 70.708
+F/I: 0.62008, A/I: 0.58661
+ raw final: 27.90377, raw average: 26.39738, raw initial: 45.00000

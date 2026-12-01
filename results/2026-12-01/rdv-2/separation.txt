@@ -1,0 +1,11 @@
+car1 vs car2: min lower-bound separation 1.054 m (upper bound there 3.051 m) at t=7.2 s, node 13
+leaves: 8, ending at t = 7.3 s; separation at the final step: lower bounds in [1.088, 1.755] m, upper bounds in [2.547, 3.048] m
+  leaf node  23 t_end=7.3: car1 Left/Complete; car2 Left/Complete | car1 vs car2: [1.714, 2.732]
+  leaf node  24 t_end=7.3: car1 Left/Complete; car2 Left/Complete | car1 vs car2: [1.714, 2.732]
+  leaf node  25 t_end=7.3: car1 Normal/Complete; car2 Normal/Complete | car1 vs car2: [1.520, 2.547]
+  leaf node  26 t_end=7.3: car1 Normal/Complete; car2 Normal/Complete | car1 vs car2: [1.520, 2.547]
+  leaf node  27 t_end=7.3: car1 Left/Complete; car2 Left/Complete | car1 vs car2: [1.755, 2.893]
+  leaf node  28 t_end=7.3: car1 Left/Complete; car2 Left/Complete | car1 vs car2: [1.755, 2.893]
+  leaf node  29 t_end=7.3: car1 Normal/Complete; car2 Left/Complete | car1 vs car2: [1.088, 3.048]
+  leaf node  30 t_end=7.3: car1 Normal/Complete; car2 Left/Complete | car1 vs car2: [1.088, 3.048]
+every agent in Complete at every leaf: yes

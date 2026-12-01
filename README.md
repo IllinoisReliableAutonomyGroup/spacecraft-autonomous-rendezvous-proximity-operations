@@ -100,9 +100,10 @@ witnesses the failure; *inconclusive* when the over-approximation meets the unsa
    accumulates across agents: the multi-agent scenarios return inconclusive under nominal sensing and verify once the initial
    estimate is tightened (the `|e⁰| ≤ 1` rows).
 3. Keeping the requirement on the true joint state separate from the condition on an agent's own estimate localizes failures,
-   and sweeping the sensing parameters turns a verdict into an envelope of sensor quality: for docking the goal holds throughout,
-   while the entry condition is verified at 10 and 15 minute update periods, inconclusive at 0.75 km noise or a 20 minute period,
-   and violated with a simulated witness at 1.0 km (see `expected_results.md`).
+   and sweeping the sensing parameters turns a verdict into an envelope of sensor quality: for docking the entry condition is
+   verified at 10 and 15 minute update periods, inconclusive at a 20 minute period (no witness in 100 simulated runs), and
+   violated by simulated witnesses at 1.0 km noise (3 of 20 runs) and at 0.75 km (0 of 20 runs, 3 of 100); the goal holds in
+   every configuration but 0.75 and 1.0 km noise, where the computed leaf set reaches 10.8 and 12.6 km (see `expected_results.md`).
 
 ## What is pinned
 
@@ -140,11 +141,14 @@ bash env/native.sh python3.10            # runs `git submodule update --init` it
 VENV=./venv bash run_row.sh rdv-2
 ```
 
-`run_row.sh <row>` sets the scenario's constants for that row, runs the verification headlessly (no plot windows), saves the
+`run_row.sh <row>` writes the scenario's constants for that row into the four Verse files that carry them, regenerating each from
+its pristine copy in `config/` (so no row inherits the constants of the previous one) and putting the copies back on exit, runs
+the verification headlessly (no plot windows), saves the
 reachable-set tree to `out/<row>/tree_0.json`, records the constants in effect in `out/<row>/config.txt`, and evaluates the row's
 property into `out/<row>/verdict.json` or `separation.json`; it exits non-zero if the scenario script fails. Row ids and expected
 numbers: `expected_results.md`; `python scripts/collect_results.py out` prints every row under `out/` next to its expected values
-and flags mismatches. Full table reproduction, sequentially on a laptop, takes about 2.5 hours; the docking rows dominate.
+and flags mismatches. Full table reproduction, sequentially, takes about 45 minutes on an Apple M2 and about 2.5 hours on an
+older laptop; the docking rows dominate.
 
 ## Layout
 
@@ -156,12 +160,13 @@ since the evaluated version.
 ```
 run_row.sh            one table row or sensitivity configuration, end to end
 prepare.sh            fixes applied to the Verse submodule working tree (idempotent)
+config/               pristine copies of the four Verse files (docking and reach-avoid sensor and controller) that carry the scenario constants
 scripts/
   run_verse_headless.py   runs a Verse demo script without plot windows and saves every verified AnalysisTree
   verdicts.py             docking checks: goal containment on every leaf; entry box vs the mode-entry box B
   pair_separation.py      certified minimum separation between two agents over a tree (--pos picks the position columns; --leaves reports the leaves)
   collect_results.py      table of every row under out/ against expected_results.json, with tolerances
-  sim_docking_terminal.py 20-run simulation probe (terminal states, entry estimates; the witnesses of Section 5.3)
+  sim_docking_terminal.py seeded simulation probe (SIM runs, seed SEED): entry estimates vs B, the witnesses of Section 5.3; run by run_row.sh after each docking sensitivity row, alone with SIM_ONLY=1
   sim_docking_baseline.py / sim_ra_baseline.py   A/I Sim and F/I Sim baselines (N = 25)
   var_switch2_ie10.py / var_switch3_ie10.py      switch-track variants with initial estimation error 1.0
   variant_rows.py         turns variant outputs into table rows
@@ -200,8 +205,8 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   `docker run --rm -v "$PWD/out:/workspace/out" sensor-programs bash run_row.sh rdv-2` (10 s) and `... run_row.sh apo-avoid` (2 min).
   Expected: the reach-avoid row prints a certified separation of 2.75 km, the rendezvous row completes with every leaf in `Complete`;
   both match `expected_results.md`. Natively: `bash env/native.sh python3.10` then `make smoke`.
-* **Full reproduction:** `make all` re-runs every row of Table 2 (about 2.5 hours on a laptop; the docking rows dominate), and
-  `make sensitivity` the configurations of Section 5.3 (about 2 hours); both work natively and inside the image
+* **Full reproduction:** `make all` re-runs every row of Table 2 (45 minutes on an Apple M2, about 2.5 hours on an older laptop;
+  the docking rows dominate), and `make sensitivity` the configurations of Section 5.3 (an hour on an M2); both work natively and inside the image
   (`docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all`) and end with the table of `scripts/collect_results.py`,
   which compares every row under `out/` with `expected_results.json`. `expected_results.md` maps every row and every sensitivity
   claim to the command that produces it, with the expected numbers and the tolerance to expect from the sampled bloating.
@@ -215,8 +220,10 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   `prepare.sh`, then `run_row.sh rdv-2` and `run_row.sh apo-avoid` reproduced the expected verdicts and numbers.
 * Docker path on GitHub's `ubuntu-latest` runner (x86-64, CPU only), by the `smoke` workflow on every push: image build plus the
   same two rows, checked against `expected_results.json`. Green as of 2026-10-11 (v1.0.1).
-* Native path on macOS 15 (Apple M2, Python 3.10, 2026-12-01, this version): `rdv-2`, `rdv-3`, `apo-avoid`, `apo-track-2`,
-  `apo-dock` with `collect_results.py` reporting every row within tolerance.
+* Native path on macOS 15 (Apple M2, Python 3.10, 2026-12-01, this version): `make all` (12 rows, 42 minutes) and
+  `make sensitivity` (6 configurations, 62 minutes) with `collect_results.py` reporting every row within tolerance
+  (`results/2026-12-01/collect.md`), then the 100-run probes `SIM_ONLY=1 SIM=100 SEED=100 bash run_row.sh apo-dock-eps075`
+  and `... apo-dock-T20`.
 
 ## Known quirks (handled by `prepare.sh` and `run_row.sh`)
 

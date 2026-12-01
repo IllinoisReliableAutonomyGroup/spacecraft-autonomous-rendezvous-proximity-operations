@@ -1,0 +1,37 @@
+`polytope` failed to import `cvxopt.glpk`.
+will use `scipy.optimize.linprog`
+<frozen importlib._bootstrap>:914: ImportWarning:
+
+_SixMetaPathImporter.find_spec() not found; falling back to find_module()
+
+<frozen importlib._bootstrap>:914: ImportWarning:
+
+_SixMetaPathImporter.find_spec() not found; falling back to find_module()
+
+[(<GOMode.Passive: 1>, <MoveMode.NMT: 1>)]
+<class 'list'>
+=============================================================
+node 0 start: 0
+{'deputy': ('Passive', 'NMT')}
+=============================================================
+node 1 start: 900.0
+{'deputy': ('Active', 'NMT')}
+=============================================================
+node 2 start: 900.0
+{'deputy': ('Passive', 'NMT')}
+=============================================================
+node 3 start: 1800.0
+{'deputy': ('Active', 'Docking')}
+=============================================================
+node 4 start: 1800.0
+{'deputy': ('Passive', 'Docking')}
+=============================================================
+node 5 start: 2700.0
+{'deputy': ('Active', 'Docking')}
+=============================================================
+node 6 start: 2700.0
+{'deputy': ('Passive', 'Docking')}
+[runner] verify finished in 11.73 s, 7 nodes, saved /private/tmp/claude-507/-Users-mitras-Github-Sayan-2026-VerseSensor2026/1c6b7918-b842-44e9-9350-a5630f7afa6f/scratchpad/artifact/repo/out/tools-baseline/tree_0.json
+Ver/sim time: 11.840
+F/I: 1.17814, A/I: 1.32278
+ raw final: 17.67214, raw average: 19.84168, raw initial: 15.00000

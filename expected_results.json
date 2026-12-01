@@ -1,15 +1,16 @@
 {
- "_comment": "Machine-readable companion of expected_results.md, read by scripts/collect_results.py. Values are the artifact's own runs (Apple M2, 2026-10-08/09, results/); runtimes are informational. A/I and F/I are compared within max(ratio_abs, ratio_rel * expected), a generous margin: the continuous post bloats sampled trajectories, but repetitions so far differed below 0.1%; certified separations within max(separation_abs, separation_rel * expected); verdicts exactly. 'config' lists the constants the row must run with (ground-noise radius epsilon in km, ground update period in s) for the sensor and controller files the scenario imports. 'sim' on the docking sensitivity rows: the Section 5.3 probe; 'witnesses' is the count with the default seed once established (null: report only), 'witnesses_unseeded_2026_10' the count of the unseeded October run the submission reports.",
+ "_comment": "Machine-readable companion of expected_results.md, read by scripts/collect_results.py. Values are the artifact's own runs: A/I, F/I, separations and verdicts from the October 2026 runs behind the submission (results/), reproduced to the two decimals by the full run of v1.0.2-ae on 2026-12-01 (Apple M2, results/2026-12-01/), whose wall-clock runtimes 'runtime_s' reports; runtimes are informational. A/I and F/I are compared within max(ratio_abs, ratio_rel * expected), a generous margin: the continuous post bloats sampled trajectories, but repetitions so far differed below 0.1%; certified separations within max(separation_abs, separation_rel * expected); verdicts exactly, except that 'violated' is accepted where 'inconclusive' is expected (a simulated witness appeared). 'config' lists the constants the row must run with (ground-noise radius epsilon in km, ground update period in s) for the sensor and controller files the scenario imports. 'sim' on the docking sensitivity rows: the Section 5.3 probe; 'witnesses' is the number of runs that enter Docking with the estimate outside B with the default seed 0 and N = 20, checked within witness_abs (a run whose entry estimate lies within a few metres of the boundary of B can fall on the other side on another platform); 'witnesses_seed100_n100' the count of the 100-run probe with seed 100 (SIM_ONLY=1 SIM=100 SEED=100 bash run_row.sh <row>), checked when out/<row>/sim_summary_s100_n100.json exists; 'witnesses_unseeded_2026_10' the count of the unseeded October probe the submission reports.",
  "tolerance": {
   "ratio_rel": 0.1,
   "ratio_abs": 0.03,
   "separation_rel": 0.1,
-  "separation_abs": 0.05
+  "separation_abs": 0.05,
+  "witness_abs": 1
  },
  "rows": {
   "apo-dock": {
    "n": 18,
-   "runtime_s": 1040,
+   "runtime_s": 795,
    "AI": 0.7,
    "FI": 0.73,
    "verdict": "verified",
@@ -23,7 +24,7 @@
   },
   "apo-dock-T10": {
    "n": 18,
-   "runtime_s": 665,
+   "runtime_s": 470,
    "AI": 0.63,
    "FI": 0.81,
    "verdict": "verified",
@@ -37,7 +38,7 @@
   },
   "apo-avoid": {
    "n": 24,
-   "runtime_s": 103,
+   "runtime_s": 78,
    "AI": 0.66,
    "FI": 0.58,
    "verdict": "verified",
@@ -53,7 +54,7 @@
   },
   "apo-avoid-eps025": {
    "n": 24,
-   "runtime_s": 101,
+   "runtime_s": 72,
    "AI": 0.6,
    "FI": 0.5,
    "verdict": "verified",
@@ -69,7 +70,7 @@
   },
   "apo-avoid-T10": {
    "n": 24,
-   "runtime_s": 101,
+   "runtime_s": 71,
    "AI": 0.59,
    "FI": 0.62,
    "verdict": "verified",
@@ -85,7 +86,7 @@
   },
   "apo-track-2": {
    "n": 36,
-   "runtime_s": 147,
+   "runtime_s": 116,
    "AI": 0.68,
    "FI": 0.55,
    "verdict": "inconclusive",
@@ -96,7 +97,7 @@
   },
   "apo-track-2-e1": {
    "n": 36,
-   "runtime_s": 159,
+   "runtime_s": 105,
    "AI": 0.47,
    "FI": 0.55,
    "verdict": "verified",
@@ -107,7 +108,7 @@
   },
   "apo-track-3": {
    "n": 54,
-   "runtime_s": 459,
+   "runtime_s": 348,
    "AI": 0.87,
    "FI": 0.82,
    "verdict": "inconclusive",
@@ -118,7 +119,7 @@
   },
   "apo-track-3-e1": {
    "n": 54,
-   "runtime_s": 490,
+   "runtime_s": 339,
    "AI": 0.75,
    "FI": 0.82,
    "verdict": "verified",
@@ -129,7 +130,7 @@
   },
   "rdv-2": {
    "n": 8,
-   "runtime_s": 6,
+   "runtime_s": 5.7,
    "AI": 4.76,
    "FI": 24.12,
    "verdict": "verified",
@@ -142,7 +143,7 @@
   },
   "rdv-3": {
    "n": 12,
-   "runtime_s": 144,
+   "runtime_s": 132,
    "AI": 286.4,
    "FI": 1248.03,
    "verdict": "inconclusive",
@@ -154,7 +155,7 @@
   },
   "tools-baseline": {
    "n": 18,
-   "runtime_s": 12.5,
+   "runtime_s": 11.7,
    "AI": 1.32,
    "FI": 1.18,
    "verdict": null,
@@ -163,10 +164,10 @@
   },
   "apo-dock-degraded": {
    "n": 18,
-   "runtime_s": 1582,
+   "runtime_s": 1301,
    "AI": 1.04,
    "FI": 0.8,
-   "verdict": "inconclusive",
+   "verdict": "violated",
    "check": "docking",
    "config": {
     "dock": [
@@ -174,16 +175,16 @@
      1200
     ]
    },
-   "note": "sets: goal verified, entry box leaves B; 5 of 20 simulated runs enter Docking outside B, so the paper reports violated",
+   "note": "goal verified (leaf max |r| 8.49 km); entry boxes leave B; 5 of 20 simulated runs (seed 0) enter Docking outside B, estimate errors 0.7 to 1.05 km",
    "sim": {
     "N": 20,
     "witnesses_unseeded_2026_10": 5,
-    "witnesses": null
+    "witnesses": 5
    }
   },
   "apo-dock-eps075": {
    "n": 18,
-   "runtime_s": null,
+   "runtime_s": 609,
    "AI": 0.79,
    "FI": 0.8,
    "verdict": "inconclusive",
@@ -194,19 +195,20 @@
      900
     ]
    },
-   "note": "entry box x up to 11.47 km leaves B by < 0.5 km; 0 of 20 simulated runs outside B",
+   "note": "entry box x up to 11.47 km leaves B by < 0.5 km; goal not certified (leaf set reaches 10.8 km); 0 of 20 simulated runs (seed 0) and 3 of 100 (seed 100) enter Docking outside B",
    "sim": {
     "N": 20,
     "witnesses_unseeded_2026_10": 0,
-    "witnesses": null
+    "witnesses": 0,
+    "witnesses_seed100_n100": 3
    }
   },
   "apo-dock-eps100": {
    "n": 18,
-   "runtime_s": null,
+   "runtime_s": 394,
    "AI": 0.87,
    "FI": 0.86,
-   "verdict": "inconclusive",
+   "verdict": "violated",
    "check": "docking",
    "config": {
     "dock": [
@@ -214,16 +216,16 @@
      900
     ]
    },
-   "note": "entry box x up to 12.75 km; 5 of 20 simulated runs outside B, so the paper reports violated",
+   "note": "entry box x up to 12.75 km; goal not certified (leaf set reaches 12.6 km); 3 of 20 simulated runs (seed 0) enter Docking outside B (5 of 20 in the unseeded October probe)",
    "sim": {
     "N": 20,
     "witnesses_unseeded_2026_10": 5,
-    "witnesses": null
+    "witnesses": 3
    }
   },
   "apo-dock-T20": {
    "n": 18,
-   "runtime_s": null,
+   "runtime_s": 598,
    "AI": 0.84,
    "FI": 0.6,
    "verdict": "inconclusive",
@@ -234,16 +236,17 @@
      1200
     ]
    },
-   "note": "entry box x up to 11.32, y up to -70.76 km; 0 of 20 simulated runs outside B",
+   "note": "goal verified; entry box x up to 11.32, y up to -70.76 km; 0 of 20 (seed 0) and 0 of 100 (seed 100) simulated runs enter Docking outside B",
    "sim": {
     "N": 20,
     "witnesses_unseeded_2026_10": 0,
-    "witnesses": null
+    "witnesses": 0,
+    "witnesses_seed100_n100": 0
    }
   },
   "apo-avoid-eps075": {
    "n": 24,
-   "runtime_s": null,
+   "runtime_s": 83,
    "AI": 0.73,
    "FI": 0.65,
    "verdict": "inconclusive",
@@ -259,7 +262,7 @@
   },
   "apo-avoid-eps100": {
    "n": 24,
-   "runtime_s": null,
+   "runtime_s": 90,
    "AI": 0.8,
    "FI": 0.72,
    "verdict": "inconclusive",

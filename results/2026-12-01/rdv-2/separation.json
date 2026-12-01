@@ -1,0 +1,182 @@
+{
+ "tree": "/private/tmp/claude-507/-Users-mitras-Github-Sayan-2026-VerseSensor2026/1c6b7918-b842-44e9-9350-a5630f7afa6f/scratchpad/artifact/repo/out/rdv-2/tree_0.json",
+ "pos": [
+  1,
+  2
+ ],
+ "unit": "m",
+ "pairs": {
+  "car1 vs car2": {
+   "min_lower": 1.0537524563327019,
+   "upper_there": 3.050512327410725,
+   "t": 7.199999999999999,
+   "node": 13
+  }
+ },
+ "leaves": [
+  {
+   "node": 23,
+   "t_end": 7.300000000000001,
+   "modes": {
+    "car1": [
+     "Left",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.7144875397352337,
+     2.731661784099131
+    ]
+   }
+  },
+  {
+   "node": 24,
+   "t_end": 7.300000000000001,
+   "modes": {
+    "car1": [
+     "Left",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.7144875397352337,
+     2.731661784099131
+    ]
+   }
+  },
+  {
+   "node": 25,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Normal",
+     "Complete"
+    ],
+    "car2": [
+     "Normal",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.5201049586955657,
+     2.5472408952989594
+    ]
+   }
+  },
+  {
+   "node": 26,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Normal",
+     "Complete"
+    ],
+    "car2": [
+     "Normal",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.5201049586955657,
+     2.5472408952989594
+    ]
+   }
+  },
+  {
+   "node": 27,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Left",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.7546716577118757,
+     2.892805821363217
+    ]
+   }
+  },
+  {
+   "node": 28,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Left",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.7546716577118757,
+     2.892805821363217
+    ]
+   }
+  },
+  {
+   "node": 29,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Normal",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.088368734170564,
+     3.048061214998039
+    ]
+   }
+  },
+  {
+   "node": 30,
+   "t_end": 7.3,
+   "modes": {
+    "car1": [
+     "Normal",
+     "Complete"
+    ],
+    "car2": [
+     "Left",
+     "Complete"
+    ]
+   },
+   "separation": {
+    "car1 vs car2": [
+     1.088368734170564,
+     3.048061214998039
+    ]
+   }
+  }
+ ],
+ "leaf_lower_min": 1.088368734170564,
+ "leaf_upper_max": 3.048061214998039,
+ "all_leaves_in_mode": true,
+ "leaf_mode": "Complete"
+}

@@ -1,0 +1,5 @@
+[sim] 100 terminal states from 100 sims; 3 stopped by the Docked assert, 97 ran to the horizon
+[sim] terminal |r| km: min 0.0998 max 1.3133 | terminal |v| m/s: min 40.704 max 48.910 | t_end: min 2990 max 3000
+[sim] closest approach |r| km: min 0.0998 max 0.9139 at t in [2981, 3000] s, |v| there m/s: min 41.051 max 55.073
+[sim] Docking entry with the estimate outside B = [6.0, 11.0] x [-75.0, -71.0] km: 0 of 100 runs (seed 100)
+[sim] Docking entry: t in [2444, 2463] s; est-true offset km: x in [-0.451, 0.453], y in [-0.423, 0.416]; true xy range x [7.30, 7.42] y [-74.09, -73.13]

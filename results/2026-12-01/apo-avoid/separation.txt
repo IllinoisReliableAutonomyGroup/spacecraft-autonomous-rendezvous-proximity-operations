@@ -1,0 +1,1 @@
+deputy vs obs: min lower-bound separation 2.751 km (upper bound there 4.990 km) at t=2532 s, node 4

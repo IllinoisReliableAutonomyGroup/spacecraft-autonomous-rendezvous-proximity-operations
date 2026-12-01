@@ -16,3 +16,10 @@ One constant changed at a time from the base scenario; `<name>.patch` is the exa
 `var_switch*_ie10.py` (in `scripts/`) are the switch-track variant scripts (initial estimate error 1.0 for every deputy, verify enabled).
 `retime_*` are the uncontended re-runs whose runtimes the table reports; the un-prefixed docking/ra variant runs were measured under
 8-way CPU contention (runtimes not comparable, verdicts identical). `*_sim_terminal.json`: 20-run witness probes (entry estimate vs B).
+
+## Reproduction run of v1.0.2-ae (2026-12-01, `results/2026-12-01/`)
+`make all`, `make sensitivity`, then `SIM_ONLY=1 SIM=100 SEED=100 bash run_row.sh` for `apo-dock-eps075` and `apo-dock-T20`, on an
+Apple M2 (Python 3.10). One directory per row with everything `run_row.sh` wrote except the tree and the 100-run probe's log, whose `[sim]` lines are
+in `sim_terminal_s100_n100.txt` (`run.log`, `tree_runs.jsonl`,
+`config.txt`, `verdict.json` or `separation.json`, and for the docking sensitivity rows `sim.log`, `sim_summary*.json`,
+`sim_terminal*.json`); `collect.md` is the table of `scripts/collect_results.py` over the run.

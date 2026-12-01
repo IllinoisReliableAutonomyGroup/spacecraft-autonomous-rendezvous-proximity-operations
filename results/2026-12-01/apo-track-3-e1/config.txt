@@ -1,0 +1,5 @@
+# apo-track-3-e1  2026-12-01T17:02:26Z
+demo/aprod/orbital_docking_sensor_gpa_parser_wrapper_freq.py:epsilon = 0.5
+demo/aprod/orbital_ra_sensor_gpa.py:epsilon = 0.5
+demo/aprod/orbital_docking_controller_gpa_parser_freq.py:    if ego.timer >= 900 and ego.go_mode != GOMode.Active: # presumably going to add other conditions as well 
+demo/aprod/orbital_ra_controller_gpa.py:    if ego.timer >= 900: # presumably going to add other conditions as well 

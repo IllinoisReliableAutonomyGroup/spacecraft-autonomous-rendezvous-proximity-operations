@@ -1,0 +1,1 @@
+deputy vs deputy_ahead: min lower-bound separation 0.938 km (upper bound there 23.692 km) at t=241 s, node 2
