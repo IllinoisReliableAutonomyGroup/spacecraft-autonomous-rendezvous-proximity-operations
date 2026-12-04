@@ -1,6 +1,8 @@
 # Changes
 
-## v1.0.2-ae (in preparation, December 2026): response to the TACAS 2027 artifact evaluation
+## v1.0.2-ae (2026-12-03): response to the TACAS 2027 artifact evaluation
+
+GitHub tag; the Zenodo record stays at v1.0.1-ae, the evaluated version, until the camera-ready deposit.
 
 * **rdv rows.** `scripts/pair_separation.py` takes the position columns as `--pos` with any count; `run_row.sh` passes `--pos 1 2`
   for the planar rendezvous agents (column 3 is the heading) and `--leaves`, which reports the separation bounds and the modes at
