@@ -25,8 +25,11 @@
 * **Results table.** `scripts/collect_results.py` tabulates every row under `out/` against `expected_results.json` (verdict and
   constants exactly, A/I and F/I and certified separations within stated tolerances) and exits non-zero on a mismatch;
   `make smoke`, `make all`, and `make sensitivity` end with it, and the CI smoke workflow checks the two smoke rows with it.
-* **Docker.** The image contains the Makefile and `make` uses the system python when `./venv` is absent, so
-  `docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all` reproduces the table inside the container.
+* **Docker.** The image contains the Makefile and `config/`, and `make` uses the system python when `./venv` is absent, so
+  `docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all` reproduces the table inside the container. The base
+  image is Debian trixie (`python:3.11.18-slim-trixie`): the arm64 wheel of the pinned z3-solver needs glibc 2.38, and on the
+  bookworm image (glibc 2.36) pip fell back to a source build that fails, so the v1.0.1 image did not build on arm64 hosts.
+  `.dockerignore` keeps `venv/` and `out/` out of the build context.
 * **Provenance.** `PROVENANCE.md` and `provenance/`: the Verse branch log, the diff of the library against its upstream branch
   point, and SHA-256 manifests of both vendored trees.
 * **apo-track-2.** `expected_results.md` and the README carry the reproduced A/I 0.68 and F/I 0.55, which this artifact and both

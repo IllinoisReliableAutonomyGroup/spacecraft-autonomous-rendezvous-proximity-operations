@@ -220,6 +220,9 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   `prepare.sh`, then `run_row.sh rdv-2` and `run_row.sh apo-avoid` reproduced the expected verdicts and numbers.
 * Docker path on GitHub's `ubuntu-latest` runner (x86-64, CPU only), by the `smoke` workflow on every push: image build plus the
   same two rows, checked against `expected_results.json`. Green as of 2026-10-11 (v1.0.1).
+* Docker path on macOS 15 with Docker Desktop (Apple M2, 2026-12-03, this version): `docker build` for linux/arm64 natively
+  and for linux/amd64 under emulation, then `docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make smoke` in each
+  image; both rows within tolerance in both (apo-avoid F/I 0.57506 and 0.57504 against 0.57527 natively).
 * Native path on macOS 15 (Apple M2, Python 3.10, 2026-12-01, this version): `make all` (12 rows, 42 minutes) and
   `make sensitivity` (6 configurations, 62 minutes) with `collect_results.py` reporting every row within tolerance
   (`results/2026-12-01/collect.md`), then the 100-run probes `SIM_ONLY=1 SIM=100 SEED=100 bash run_row.sh apo-dock-eps075`
