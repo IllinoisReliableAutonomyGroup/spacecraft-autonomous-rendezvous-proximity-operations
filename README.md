@@ -174,6 +174,7 @@ results/              trees (gzipped JSON), runtimes, diameters, verdict and sim
 expected_results.md   per-row expected values, verdict rules, tolerances (expected_results.json: the same, machine-readable)
 provenance/           Verse branch log, library diff against upstream, SHA-256 manifests of both vendored trees (see PROVENANCE.md)
 env/native.sh         native environment setup
+crosstool/            cross-tool comparison of Section 5.4: benchmark specification, Verse driver, JuliaReach model (CORA to follow)
 Dockerfile            reproduction image
 ```
 
@@ -211,7 +212,8 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   (`docker run --rm -v "$PWD/out:/workspace/out" sensor-programs make all`) and end with the table of `scripts/collect_results.py`,
   which compares every row under `out/` with `expected_results.json`. `expected_results.md` maps every row and every sensitivity
   claim to the command that produces it, with the expected numbers and the tolerance to expect from the sampled bloating.
-  The CORA and JuliaReach sides of the cross-tool comparison are not included; the Verse side is (`tools-baseline`).
+  The cross-tool comparison of Section 5.4 is under `crosstool/`: the benchmark specification, the Verse driver (the model of
+  `tools-baseline`) and the JuliaReach model; the CORA model will follow with the camera-ready.
 * **Reuse:** `run_row.sh` is a template for new rows (one `case` entry sets the scenario's constants), `scripts/verdicts.py` and
   `scripts/pair_separation.py` evaluate any saved tree, and the scenario models under `verse/demo/aprod/` are ordinary Verse scenarios.
 
@@ -248,8 +250,8 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
 * Scripts must run from the Verse root with `demo/aprod` on `sys.path` and the script's own directory first, which the runner does.
 * Parallel runs need separate checkouts: the parser cache (`demo/aprod/parsed_wrap/parse_cache/`) and the MPC reference file
   (`demo/aprod/refs.pkl`) are repo-relative and cleared at the start of every script.
-* The CORA and JuliaReach models of the cross-tool comparison (Section 5.4) are not part of this artifact; only the Verse side
-  (`tools-baseline`) is.
+* The JuliaReach model of the cross-tool comparison (Section 5.4) is under `crosstool/juliareach/` and needs Julia 1.13 (see its
+  README); the CORA model is not yet part of this artifact.
 
 ## Citation
 

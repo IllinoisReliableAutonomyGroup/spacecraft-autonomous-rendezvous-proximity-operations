@@ -1,5 +1,12 @@
 # Changes
 
+## main after v1.0.2-ae (unreleased)
+
+* **Cross-tool comparison (Section 5.4).** `crosstool/` holds the specification of the simplified docking benchmark
+  (`crosstool/README.md`), the Verse driver that produces the reference traces and the per-step metric
+  (`crosstool/verse/crosstool_verse.py`, the model of the row `tools-baseline`), and the JuliaReach model and scripts with their
+  Julia project environment (`crosstool/juliareach/`, ReachabilityAnalysis.jl). The CORA model will follow with the camera-ready.
+
 ## v1.0.2-ae (2026-12-03): response to the TACAS 2027 artifact evaluation
 
 GitHub tag; the Zenodo record stays at v1.0.1-ae, the evaluated version, until the camera-ready deposit.

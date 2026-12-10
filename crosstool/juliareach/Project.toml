@@ -1,0 +1,8 @@
+[deps]
+IntervalArithmetic = "d1acc4aa-44c8-5952-acd4-ba5d80a2a253"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+LazySets = "b4f0291d-fe17-52bc-9479-3d1a343d9043"
+MatrixEquations = "99c1a7ee-ab34-5fd5-8076-27c950a045f4"
+OrdinaryDiffEq = "1dea7af3-3e70-54e6-95c3-0bf5283fa5ed"
+OrdinaryDiffEqFIRK = "5960d6e9-dd7a-4743-88e7-cf307b64f125"
+ReachabilityAnalysis = "1e97bd63-91d1-579d-8e8d-501d2b57c93f"
