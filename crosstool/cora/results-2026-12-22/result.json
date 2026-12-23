@@ -1,0 +1,459 @@
+{
+  "tool": "CORA",
+  "cora_version": "CORA v2026.1.0",
+  "cora_git": "v2026.1.0",
+  "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
+  "matlab_release": "2026a",
+  "hostname": "orange",
+  "cpu_model": "AMD Ryzen 9 9950X3D 16-Core Processor",
+  "computer": "GLNXA64",
+  "timestamp": "2026-12-22 19:35:31",
+  "api_path": "sequential: linearSys/reach (NMT phase and the Docking steps with ||w|| <= 25), nonlinearSys/reach with u = 25 w/||w|| (steps with ||w|| >= 25 on the whole set) and with u = kappa w, kappa in [kappa_lo,1] a time-varying input (steps on which the set straddles ||w|| = 25); ground updates as a linear map (*) plus Minkowski sum (+) on zonotopes",
+  "runtime_s": 174.77248699999996,
+  "runtime_linear_s": 1.386098,
+  "runtime_nonlinear_s": 173.38638899999995,
+  "runtime_total_s": 188.273292,
+  "derivatives_warmup_s": 13.055256,
+  "horizon_s": 3600,
+  "time_step_s": 1,
+  "diam_0": 15,
+  "F_I": 0.710129277428031,
+  "A_I": 1.0576290228897567,
+  "diam_final": 10.651939161420465,
+  "diam_mean": 15.864435343346351,
+  "width_inf_final": 2.6210327076579651,
+  "width_inf_max": 13.016569057092767,
+  "F_I_timeint": 0.71027408062482078,
+  "A_I_timeint": 1.0663235339070336,
+  "metric_note": "18 physical states, clocks excluded; F_I, A_I, diam_* from the interval hull of the time-point sets (max over the sets alive at t, mean over t = 0..3600); *_timeint from the time-interval set of the step [t,t+1], mean over t = 0..3599",
+  "u_limit": 25,
+  "u_bound_max": 62.385667112666013,
+  "u_bound_argmax_t": 1800,
+  "u_bound_steps_above_limit": 91,
+  "u_bound_intervals_above_limit": [
+    1800,
+    1890
+  ],
+  "u_lower_bound_intervals_above_limit": [
+    1800,
+    1871
+  ],
+  "u_bound_note": "per step, sound upper (w_upper) and lower (w_lower) bounds on ||w||_2 = ||g(target - x - e)||_2 before the clamp over the time-interval reachable set (|Gw c| +/- sum_j |Gw g_j| for the zonotope (c,G)); the thrust itself satisfies ||u|| = min(||w||,25) <= 25 by construction of the models",
+  "model_intervals": [
+    0,
+    1800,
+    1872,
+    1891,
+    1799,
+    1871,
+    1890,
+    3599,
+    "lin",
+    "sat",
+    "blend",
+    "lin"
+  ],
+  "reach_calls": [
+    {
+      "t0": 0,
+      "t1": 900,
+      "model": "lin",
+      "steps": 900,
+      "accepted": 900,
+      "reach_s": 0.37394,
+      "generators_end": 3,
+      "kappa_lo": null
+    },
+    {
+      "t0": 900,
+      "t1": 1800,
+      "model": "lin",
+      "steps": 900,
+      "accepted": 900,
+      "reach_s": 0.336856,
+      "generators_end": 9,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1800,
+      "t1": 1810,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 28.771832,
+      "generators_end": 285,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1810,
+      "t1": 1820,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 14.793083,
+      "generators_end": 555,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1820,
+      "t1": 1830,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 14.745943,
+      "generators_end": 825,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1830,
+      "t1": 1840,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 14.655048,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1840,
+      "t1": 1850,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 14.660851,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1850,
+      "t1": 1860,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 14.653961,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1860,
+      "t1": 1870,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 10,
+      "reach_s": 17.318325,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1870,
+      "t1": 1880,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 2,
+      "reach_s": 26.568804,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1872,
+      "t1": 1882,
+      "model": "sat",
+      "steps": 10,
+      "accepted": 0,
+      "reach_s": 26.584473,
+      "generators_end": 1000,
+      "kappa_lo": null
+    },
+    {
+      "t0": 1872,
+      "t1": 1873,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.043142,
+      "generators_end": 1189,
+      "kappa_lo": 0.70141221374369345
+    },
+    {
+      "t0": 1873,
+      "t1": 1874,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.040494,
+      "generators_end": 1378,
+      "kappa_lo": 0.71101944995207078
+    },
+    {
+      "t0": 1874,
+      "t1": 1875,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031674,
+      "generators_end": 1567,
+      "kappa_lo": 0.72094489542310347
+    },
+    {
+      "t0": 1875,
+      "t1": 1876,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.033364,
+      "generators_end": 1756,
+      "kappa_lo": 0.73120476432699877
+    },
+    {
+      "t0": 1876,
+      "t1": 1877,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031948,
+      "generators_end": 1945,
+      "kappa_lo": 0.74181640217669131
+    },
+    {
+      "t0": 1877,
+      "t1": 1878,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031544,
+      "generators_end": 2134,
+      "kappa_lo": 0.75279838933766718
+    },
+    {
+      "t0": 1878,
+      "t1": 1879,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031492,
+      "generators_end": 2323,
+      "kappa_lo": 0.76417065224126934
+    },
+    {
+      "t0": 1879,
+      "t1": 1880,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032649,
+      "generators_end": 2512,
+      "kappa_lo": 0.77595458823433949
+    },
+    {
+      "t0": 1880,
+      "t1": 1881,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.03232,
+      "generators_end": 2701,
+      "kappa_lo": 0.78817320504541111
+    },
+    {
+      "t0": 1881,
+      "t1": 1882,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031782,
+      "generators_end": 2890,
+      "kappa_lo": 0.80085127636361453
+    },
+    {
+      "t0": 1882,
+      "t1": 1883,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032069,
+      "generators_end": 3079,
+      "kappa_lo": 0.814015515673096
+    },
+    {
+      "t0": 1883,
+      "t1": 1884,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.034396,
+      "generators_end": 3268,
+      "kappa_lo": 0.827694624123759
+    },
+    {
+      "t0": 1884,
+      "t1": 1885,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.031592,
+      "generators_end": 3457,
+      "kappa_lo": 0.84191946646969784
+    },
+    {
+      "t0": 1885,
+      "t1": 1886,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.0321,
+      "generators_end": 3646,
+      "kappa_lo": 0.8567242882400572
+    },
+    {
+      "t0": 1886,
+      "t1": 1887,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032762,
+      "generators_end": 3835,
+      "kappa_lo": 0.87214577093702939
+    },
+    {
+      "t0": 1887,
+      "t1": 1888,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032646,
+      "generators_end": 4024,
+      "kappa_lo": 0.88822379239277893
+    },
+    {
+      "t0": 1888,
+      "t1": 1889,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032004,
+      "generators_end": 4213,
+      "kappa_lo": 0.90500178579622259
+    },
+    {
+      "t0": 1889,
+      "t1": 1890,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.032542,
+      "generators_end": 4402,
+      "kappa_lo": 0.922527148999275
+    },
+    {
+      "t0": 1890,
+      "t1": 1891,
+      "model": "blend",
+      "steps": 1,
+      "accepted": 1,
+      "reach_s": 0.033549,
+      "generators_end": 4591,
+      "kappa_lo": 0.94085171101836651
+    },
+    {
+      "t0": 1891,
+      "t1": 2700,
+      "model": "lin",
+      "steps": 809,
+      "accepted": 809,
+      "reach_s": 0.33705,
+      "generators_end": 386,
+      "kappa_lo": null
+    },
+    {
+      "t0": 2700,
+      "t1": 3600,
+      "model": "lin",
+      "steps": 900,
+      "accepted": 900,
+      "reach_s": 0.338252,
+      "generators_end": 392,
+      "kappa_lo": null
+    }
+  ],
+  "g": [
+    [
+      1.0295169073028045,
+      -0.17026771282152653,
+      8.2608308460934184E-15,
+      143.44948906938959,
+      0.26091984626752512,
+      3.0841811375710312E-13
+    ],
+    [
+      0.17042651897171196,
+      0.98539784146837917,
+      -2.7612373556836583E-14,
+      0.26091984626752512,
+      140.4294232090347,
+      -1.1241396315040982E-12
+    ],
+    [
+      -1.3412533022209782E-15,
+      -1.9999279314487806E-15,
+      0.98570367462580843,
+      3.0841811375710312E-13,
+      -1.1241396315040982E-12,
+      140.40684987747684
+    ]
+  ],
+  "g_12digits": [
+    "1.029516907303e+00",
+    "1.704265189717e-01",
+    "-1.341253302221e-15",
+    "-1.702677128215e-01",
+    "9.853978414684e-01",
+    "-1.999927931449e-15",
+    "8.260830846093e-15",
+    "-2.761237355684e-14",
+    "9.857036746258e-01",
+    "1.434494890694e+02",
+    "2.609198462675e-01",
+    "3.084181137571e-13",
+    "2.609198462675e-01",
+    "1.404294232090e+02",
+    "-1.124139631504e-12",
+    "3.084181137571e-13",
+    "-1.124139631504e-12",
+    "1.404068498775e+02"
+  ],
+  "g_source": "icare+newton",
+  "care_residual": 2.6715428649776429E-8,
+  "settings": {
+    "linear": {
+      "timeStep": 1,
+      "taylorTerms": 4,
+      "zonotopeOrder": 20,
+      "linAlg": "standard",
+      "verbose": false
+    },
+    "nonlinear": {
+      "timeStep": 1,
+      "taylorTerms": 4,
+      "zonotopeOrder": 50,
+      "alg": "lin",
+      "tensorOrder": 2,
+      "verbose": false
+    },
+    "nl_block": 10,
+    "reductionTechnique": "girard (CORA default)",
+    "states": 20,
+    "initial_set": "zonotope, 3 generators (ex,ey,ez radius 2.5)",
+    "reset": "timer := 0, e := 0, then + box [-0.5,0.5]^3 x [-1e-5,1e-5]^3",
+    "ground_update_times": [
+      900,
+      1800,
+      2700
+    ]
+  },
+  "deviations": [
+    "The clocks timer and time are the states 19 and 20 (derivative 1 via the affine term of linearSys / the last two components of the nonlinear dynamics); the guard timer >= 900 is not evaluated, the ground updates are applied at t = 900, 1800, 2700 as in the Verse reference data (transitions.json), not one step later as MODEL.md states.",
+    "The clamp is active on the Docking phase (MODEL.md expected it inactive); the steps are computed with the saturated, blended or linear model as described in docking_simple_verify.m, see model_intervals.",
+    "At an update time t the set before and the set after the update are both counted as alive at t; the step [t,t+1] is covered by the post-update set only (Verse additionally carries a one-step transient node with the pre-update error over [t,t+1]).",
+    "The L1 diameter is over the 18 physical states (clocks excluded), as the *_state18 values of the Verse result.json; the paper's 1.178 includes the clock widths."
+  ]
+}

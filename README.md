@@ -174,7 +174,7 @@ results/              trees (gzipped JSON), runtimes, diameters, verdict and sim
 expected_results.md   per-row expected values, verdict rules, tolerances (expected_results.json: the same, machine-readable)
 provenance/           Verse branch log, library diff against upstream, SHA-256 manifests of both vendored trees (see PROVENANCE.md)
 env/native.sh         native environment setup
-crosstool/            cross-tool comparison of Section 5.4: benchmark specification, Verse driver, JuliaReach model (CORA to follow)
+crosstool/            cross-tool comparison of Section 5.4: benchmark specification, Verse driver, JuliaReach model, CORA model with its recorded run
 Dockerfile            reproduction image
 ```
 
@@ -213,7 +213,7 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
   which compares every row under `out/` with `expected_results.json`. `expected_results.md` maps every row and every sensitivity
   claim to the command that produces it, with the expected numbers and the tolerance to expect from the sampled bloating.
   The cross-tool comparison of Section 5.4 is under `crosstool/`: the benchmark specification, the Verse driver (the model of
-  `tools-baseline`) and the JuliaReach model; the CORA model will follow with the camera-ready.
+  `tools-baseline`), the JuliaReach model, and the CORA model with the outputs of its recorded run (`crosstool/cora/`).
 * **Reuse:** `run_row.sh` is a template for new rows (one `case` entry sets the scenario's constants), `scripts/verdicts.py` and
   `scripts/pair_separation.py` evaluate any saved tree, and the scenario models under `verse/demo/aprod/` are ordinary Verse scenarios.
 
@@ -251,7 +251,9 @@ deputy's own estimate, which is where the sensing pipeline bears on the result.
 * Parallel runs need separate checkouts: the parser cache (`demo/aprod/parsed_wrap/parse_cache/`) and the MPC reference file
   (`demo/aprod/refs.pkl`) are repo-relative and cleared at the start of every script.
 * The JuliaReach model of the cross-tool comparison (Section 5.4) is under `crosstool/juliareach/` and needs Julia 1.13 (see its
-  README); the CORA model is not yet part of this artifact.
+  README). The CORA model is under `crosstool/cora/` and needs MATLAB (R2026a was used) with the Symbolic Math, Optimization
+  and Statistics toolboxes and a CORA v2026.1.0 checkout; neither is in the Docker image, so that directory also carries the
+  outputs and logs of the recorded run (`results-2026-12-22/`).
 
 ## Citation
 

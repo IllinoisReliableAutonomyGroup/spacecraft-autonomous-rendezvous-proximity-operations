@@ -5,7 +5,10 @@
 * **Cross-tool comparison (Section 5.4).** `crosstool/` holds the specification of the simplified docking benchmark
   (`crosstool/README.md`), the Verse driver that produces the reference traces and the per-step metric
   (`crosstool/verse/crosstool_verse.py`, the model of the row `tools-baseline`), and the JuliaReach model and scripts with their
-  Julia project environment (`crosstool/juliareach/`, ReachabilityAnalysis.jl). The CORA model will follow with the camera-ready.
+  Julia project environment (`crosstool/juliareach/`, ReachabilityAnalysis.jl), and the CORA model (`crosstool/cora/`:
+  MATLAB scripts for CORA v2026.1.0, a run script, and under `results-2026-12-22/` the result.json, diam.csv, reach_hull.csv and
+  logs of the run on the same machine as the Verse and JuliaReach reference runs; MATLAB R2026a). All three tools report the
+  18-state metric: Verse F/I 0.678, JuliaReach 0.710, CORA 0.710.
 
 ## v1.0.2-ae (2026-12-03): response to the TACAS 2027 artifact evaluation
 

@@ -2,13 +2,15 @@
 
 Section 5.4 of the paper compares Verse with JuliaReach and CORA on a simplified version of `apo-dock` in which the
 sensor-triggered transitions are replaced by time-triggered ones. This directory holds the specification of that benchmark,
-the Verse driver that produces the reference traces and the per-step metric, and the JuliaReach model. The CORA model will be
-added with the camera-ready version of the artifact.
+the Verse driver that produces the reference traces and the per-step metric, the JuliaReach model, and the CORA model with
+the outputs of its recorded run (CORA needs MATLAB, which the Docker image does not contain).
 
 ```
 README.md             this specification
 verse/                crosstool_verse.py: simulations, verification and metric with the artifact's Verse (same model as the row tools-baseline)
 juliareach/           model.jl, simulate.jl, verify.jl and the Julia project environment (ReachabilityAnalysis.jl)
+cora/                 docking_simple_model.m, docking_simple_sim.m, docking_simple_verify.m, run_cora.sh (CORA v2026.1.0, MATLAB R2026a);
+                      results-2026-12-22/ holds result.json, diam.csv, reach_hull.csv and the logs of the recorded run
 ```
 
 The source of truth is the Verse scenario at tag `tacas27-sensor-programs` (commit 6a6c87a), vendored in this artifact under

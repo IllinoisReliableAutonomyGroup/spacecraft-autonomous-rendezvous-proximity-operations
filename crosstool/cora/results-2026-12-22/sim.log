@@ -1,0 +1,150 @@
+LQR gain g = R^{-1} B' S (icare+newton), 12 digits:
+   1.029516907303e+00  -1.702677128215e-01   8.260830846093e-15   1.434494890694e+02   2.609198462675e-01   3.084181137571e-13
+   1.704265189717e-01   9.853978414684e-01  -2.761237355684e-14   2.609198462675e-01   1.404294232090e+02  -1.124139631504e-12
+  -1.341253302221e-15  -1.999927931449e-15   9.857036746258e-01   3.084181137571e-13  -1.124139631504e-12   1.404068498775e+02
+CARE residual (Frobenius): 2.672e-08
+[Warning: CORA is not on the MATLAB path: the CORA objects in the model are
+empty.] 
+[> In docking_simple_model (line 151)
+In docking_simple_sim (line 58)] 
+reset values from /home/mitras/tacas27-tools/verse/out/sim_resets.json
+k=1: Verse file /home/mitras/tacas27-tools/verse/out/sim_1.csv (3601 rows)
+k=1: reset at t=900 (sim_resets.json), e := [-0.329871 0.324849 -0.124208 6.86055e-06 5.46399e-06 1.1633e-06]
+k=1: reset at t=1800 (sim_resets.json), e := [0.251013 0.0669653 0.194564 3.8166e-06 -6.58185e-06 6.24022e-06]
+k=1: reset at t=2700 (sim_resets.json), e := [-0.0890513 -0.160552 0.0570489 -3.88301e-06 6.80617e-06 4.81097e-06]
+k=1: max |CORA sim - Verse sim| per coordinate:
+   x    3.969e-08
+   y    7.286e-08
+   z    5.290e-10
+   vx   9.318e-10
+   vy   1.392e-09
+   vz   5.263e-12
+   rx   2.329e-10
+   ry   2.684e-10
+   rz   0.000e+00
+   rvx  1.612e-13
+   rvy  5.589e-13
+   rvz  0.000e+00
+   ex   2.685e-11
+   ey   9.314e-11
+   ez   8.952e-12
+   evx  5.589e-14
+   evy  6.445e-14
+   evz  1.863e-14
+k=1: max ||w||_2 before the clamp at integer times = 59.7029 (u_limit 25); clamp active at 84 integer times (t = 1800 ... 1883)
+   final x = [2.266160e-01 5.091320e-02 -3.049602e-02 2.725006e-04 -3.371581e-04 5.855973e-05]
+k=2: Verse file /home/mitras/tacas27-tools/verse/out/sim_2.csv (3601 rows)
+k=2: reset at t=900 (sim_resets.json), e := [-0.329871 0.324849 -0.124208 6.86055e-06 5.46399e-06 1.1633e-06]
+k=2: reset at t=1800 (sim_resets.json), e := [0.251013 0.0669653 0.194564 3.8166e-06 -6.58185e-06 6.24022e-06]
+k=2: reset at t=2700 (sim_resets.json), e := [-0.0890513 -0.160552 0.0570489 -3.88301e-06 6.80617e-06 4.81097e-06]
+k=2: max |CORA sim - Verse sim| per coordinate:
+   x    2.644e-08
+   y    4.778e-08
+   z    7.532e-10
+   vx   6.104e-10
+   vy   9.149e-10
+   vz   4.534e-12
+   rx   3.059e-10
+   ry   3.762e-10
+   rz   0.000e+00
+   rvx  2.258e-13
+   rvy  7.341e-13
+   rvz  0.000e+00
+   ex   3.443e-11
+   ey   1.213e-10
+   ez   1.148e-11
+   evx  7.280e-14
+   evy  8.262e-14
+   evz  2.426e-14
+k=2: max ||w||_2 before the clamp at integer times = 59.727 (u_limit 25); clamp active at 84 integer times (t = 1800 ... 1883)
+   final x = [2.266159e-01 5.091321e-02 -3.049601e-02 2.724998e-04 -3.371580e-04 5.855966e-05]
+k=3: Verse file /home/mitras/tacas27-tools/verse/out/sim_3.csv (3601 rows)
+k=3: reset at t=900 (sim_resets.json), e := [-0.329871 0.324849 -0.124208 6.86055e-06 5.46399e-06 1.1633e-06]
+k=3: reset at t=1800 (sim_resets.json), e := [0.251013 0.0669653 0.194564 3.8166e-06 -6.58185e-06 6.24022e-06]
+k=3: reset at t=2700 (sim_resets.json), e := [-0.0890513 -0.160552 0.0570489 -3.88301e-06 6.80617e-06 4.81097e-06]
+k=3: max |CORA sim - Verse sim| per coordinate:
+   x    8.024e-08
+   y    1.534e-07
+   z    5.464e-10
+   vx   1.996e-09
+   vy   2.980e-09
+   vz   1.124e-11
+   rx   1.450e-09
+   ry   1.567e-09
+   rz   0.000e+00
+   rvx  9.401e-13
+   rvy  3.481e-12
+   rvz  0.000e+00
+   ex   1.567e-10
+   ey   5.801e-10
+   ez   1.059e-12
+   evx  3.481e-13
+   evy  3.760e-13
+   evz  2.014e-15
+k=3: max ||w||_2 before the clamp at integer times = 59.703 (u_limit 25); clamp active at 84 integer times (t = 1800 ... 1883)
+   final x = [2.266160e-01 5.091318e-02 -3.049601e-02 2.725006e-04 -3.371581e-04 5.855969e-05]
+k=4: Verse file /home/mitras/tacas27-tools/verse/out/sim_4.csv (3601 rows)
+k=4: reset at t=900 (sim_resets.json), e := [-0.329871 0.324849 -0.124208 6.86055e-06 5.46399e-06 1.1633e-06]
+k=4: reset at t=1800 (sim_resets.json), e := [0.251013 0.0669653 0.194564 3.8166e-06 -6.58185e-06 6.24022e-06]
+k=4: reset at t=2700 (sim_resets.json), e := [-0.0890513 -0.160552 0.0570489 -3.88301e-06 6.80617e-06 4.81097e-06]
+k=4: max |CORA sim - Verse sim| per coordinate:
+   x    5.265e-08
+   y    1.029e-07
+   z    3.633e-10
+   vx   1.399e-09
+   vy   2.069e-09
+   vz   7.772e-12
+   rx   9.274e-10
+   ry   1.040e-09
+   rz   0.000e+00
+   rvx  6.240e-13
+   rvy  2.226e-12
+   rvz  0.000e+00
+   ex   9.281e-12
+   ey   2.516e-11
+   ez   1.157e-12
+   evx  1.510e-14
+   evy  2.228e-14
+   evz  1.928e-15
+k=4: max ||w||_2 before the clamp at integer times = 59.715 (u_limit 25); clamp active at 84 integer times (t = 1800 ... 1883)
+   final x = [2.266160e-01 5.091321e-02 -3.049601e-02 2.725002e-04 -3.371581e-04 5.855969e-05]
+k=5: Verse file /home/mitras/tacas27-tools/verse/out/sim_5.csv (3601 rows)
+k=5: reset at t=900 (sim_resets.json), e := [-0.329871 0.324849 -0.124208 6.86055e-06 5.46399e-06 1.1633e-06]
+k=5: reset at t=1800 (sim_resets.json), e := [0.251013 0.0669653 0.194564 3.8166e-06 -6.58185e-06 6.24022e-06]
+k=5: reset at t=2700 (sim_resets.json), e := [-0.0890513 -0.160552 0.0570489 -3.88301e-06 6.80617e-06 4.81097e-06]
+k=5: max |CORA sim - Verse sim| per coordinate:
+   x    1.337e-08
+   y    2.360e-08
+   z    1.215e-10
+   vx   3.077e-10
+   vy   4.576e-10
+   vz   1.876e-12
+   rx   7.987e-10
+   ry   9.869e-10
+   rz   0.000e+00
+   rvx  5.921e-13
+   rvy  1.917e-12
+   rvz  0.000e+00
+   ex   1.989e-11
+   ey   6.459e-11
+   ez   2.652e-12
+   evx  3.876e-14
+   evy  4.773e-14
+   evz  5.167e-15
+k=5: max ||w||_2 before the clamp at integer times = 59.7209 (u_limit 25); clamp active at 84 integer times (t = 1800 ... 1883)
+   final x = [2.266160e-01 5.091323e-02 -3.049601e-02 2.725000e-04 -3.371580e-04 5.855968e-05]
+
+ans = 
+
+  1×5 struct array with fields:
+
+    k
+    e0
+    wmax
+    n_clamped
+    t_clamped_first
+    t_clamped_last
+    reset_values
+    maxdiff
+    csv
+

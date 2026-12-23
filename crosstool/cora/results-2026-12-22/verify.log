@@ -1,0 +1,75 @@
+LQR gain g = R^{-1} B' S (icare+newton), 12 digits:
+   1.029516907303e+00  -1.702677128215e-01   8.260830846093e-15   1.434494890694e+02   2.609198462675e-01   3.084181137571e-13
+   1.704265189717e-01   9.853978414684e-01  -2.761237355684e-14   2.609198462675e-01   1.404294232090e+02  -1.124139631504e-12
+  -1.341253302221e-15  -1.999927931449e-15   9.857036746258e-01   3.084181137571e-13  -1.124139631504e-12   1.404068498775e+02
+CARE residual (Frobenius): 2.672e-08
+derivative generation / warm-up of the nonlinear models: 13.06 s
+segment [   0, 900] NMT     done; 3 generators
+segment [ 900,1800] NMT     done; 9 generators
+segment [1800,2700] Docking done; 386 generators
+segment [2700,3600] Docking done; 392 generators
+
+reachability time (reach calls only): 174.772 s (linear 1.386 s, nonlinear 173.386 s); total incl. warm-up, resets and bookkeeping: 188.273 s
+L1 diameter (18 states): initial 15.0000, final 10.6519, mean 15.8644  ->  F/I 0.71013, A/I 1.05763
+infinity-norm width: final 2.6210, max 13.0166
+bound on ||w||_2 (before the clamp) over the time-interval sets: max 62.3857 at t = 1800; above 25 on 91 steps (t = 1800 ... 1890)
+models per step: lin [0,1799] sat [1800,1871] blend [1872,1890] lin [1891,3599]
+written: /home/mitras/tacas27-tools/cora/reach_hull.csv
+written: /home/mitras/tacas27-tools/cora/diam.csv
+written: /home/mitras/tacas27-tools/cora/result.json
+                                   tool: 'CORA'
+                           cora_version: 'CORA v2026.1.0'
+                               cora_git: 'v2026.1.0'
+                         matlab_version: '26.1.0.3346908 (R2026a) Update 5'
+                         matlab_release: '2026a'
+                               hostname: 'orange'
+                              cpu_model: 'AMD Ryzen 9 9950X3D 16-Core Processor'
+                               computer: 'GLNXA64'
+                              timestamp: '2026-12-22 19:35:31'
+                               api_path: 'sequential: linearSys/reach (NMT phase and the Docking steps with ||w|| <= 25), nonlinearSys/reach with u = 25 w/||w|| (steps with ||w|| >= 25 on the whole set) and with u = kappa w, kappa in [kappa_lo,1] a time-varying input (steps on which the set straddles ||w|| = 25); ground updates as a linear map (*) plus Minkowski sum (+) on zonotopes'
+                              runtime_s: 174.7725
+                       runtime_linear_s: 1.3861
+                    runtime_nonlinear_s: 173.3864
+                        runtime_total_s: 188.2733
+                   derivatives_warmup_s: 13.0553
+                              horizon_s: 3600
+                            time_step_s: 1
+                                 diam_0: 15
+                                    F_I: 0.7101
+                                    A_I: 1.0576
+                             diam_final: 10.6519
+                              diam_mean: 15.8644
+                        width_inf_final: 2.6210
+                          width_inf_max: 13.0166
+                            F_I_timeint: 0.7103
+                            A_I_timeint: 1.0663
+                            metric_note: '18 physical states, clocks excluded; F_I, A_I, diam_* from the interval hull of the time-point sets (max over the sets alive at t, mean over t = 0..3600); *_timeint from the time-interval set of the step [t,t+1], mean over t = 0..3599'
+                                u_limit: 25
+                            u_bound_max: 62.3857
+                       u_bound_argmax_t: 1800
+              u_bound_steps_above_limit: 91
+          u_bound_intervals_above_limit: [1800 1890]
+    u_lower_bound_intervals_above_limit: [1800 1871]
+                           u_bound_note: 'per step, sound upper (w_upper) and lower (w_lower) bounds on ||w||_2 = ||g(target - x - e)||_2 before the clamp over the time-interval reachable set (|Gw c| +/- sum_j |Gw g_j| for the zonotope (c,G)); the thrust itself satisfies ||u|| = min(||w||,25) <= 25 by construction of the models'
+                        model_intervals: {4×3 cell}
+                            reach_calls: [1×32 struct]
+                                      g: [3×6 double]
+                             g_12digits: {3×6 cell}
+                               g_source: 'icare+newton'
+                          care_residual: 2.6715e-08
+                               settings: [1×1 struct]
+                             deviations: {1×4 cell}
+                                      t: [3601×1 double]
+                                     lo: [3601×18 double]
+                                     hi: [3601×18 double]
+                                  nsets: [3601×1 double]
+                                diam_l1: [3601×1 double]
+                              width_inf: [3601×1 double]
+                             diam_l1_ti: [3601×1 double]
+                           width_inf_ti: [3601×1 double]
+                                w_hi_ti: [3601×1 double]
+                                w_lo_ti: [3601×1 double]
+                                w_hi_tp: [3601×1 double]
+                                w_lo_tp: [3601×1 double]
+                               model_ti: {3601×1 cell}
+
